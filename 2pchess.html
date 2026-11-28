@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>双人标准国际象棋</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Microsoft Yahei", sans-serif;
+        }
+        body {
+            background-color: #2c2c2c;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 30px 0;
+            color: #fff;
+        }
+        h1 {
+            margin-bottom: 15px;
+            font-size: 28px;
+        }
+        .tip {
+            font-size: 18px;
+            margin-bottom: 20px;
+            height: 25px;
+        }
+        .chess-wrap {
+            display: flex;
+        }
+        /* 纵向数字序号 1-8 */
+        .num-col {
+            display: flex;
+            flex-direction: column;
+        }
+        .num-item {
+            width: 30px;
+            height: 60px;
+            line-height: 60px;
+            text-align: center;
+            font-size: 16px;
+            color: #ccc;
+        }
+        .chessboard {
+            border: 3px solid #664422;
+            display: grid;
+            grid-template-columns: repeat(8, 60px);
+            grid-template-rows: repeat(8, 60px);
+        }
+        /* 横向字母序号 a-h */
+        .letter-row {
+            display: flex;
+        }
+        .letter-item {
+            width: 60px;
+            height: 30px;
+            line-height: 30px;
+            text-align: center;
+            font-size: 16px;
+            color: #ccc;
+        }
+        /* 棋盘格子 */
+        .cell {
+            width: 60px;
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 42px;
+            cursor: pointer;
+            user-select: none;
+        }
+        .cell.light {
+            background-color: #f0d9b5;
+        }
+        .cell.dark {
+            background-color: #b58863;
+        }
+        /* 选中格子高亮 */
+        .cell.selected {
+            background-color: #7cb342 !important;
+        }
+        /* 可走位置标记 */
+        .cell.move-point::after {
+            content: "";
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: rgba(0,0,0,0.25);
+        }
+        /* 可吃棋子红色标记 */
+        .cell.capture {
+            box-shadow: inset 0 0 0 4px #e53935;
+        }
+        .btn-area {
+            margin-top: 25px;
+        }
+        button {
+            padding: 10px 24px;
+            font-size: 16px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            background: #558b2f;
+            color: white;
+            margin: 0 8px;
+        }
+        button:hover {
+            background: #689f38;
+        }
+    </style>
+</head>
+<body>
+    <h1>双人对战 · 标准国际象棋</h1>
+    <div class="tip" id="turnTip">轮到：白方先行</div>
+
+    <div class="chess-wrap">
+        <!-- 左侧数字 8~1 -->
+        <div class="num-col" id="numCol"></div>
+        <div>
+            <!-- 棋盘主体 -->
+            <div class="chessboard" id="board"></div>
+            <!-- 底部字母 a~h -->
+            <div class="letter-row" id="letterRow"></div>
+        </div>
+    </div>
+
+    <div class="btn-area">
+        <button onclick="resetGame()">重新开局</button>
+    </div>
+
+    <script>
+        // 棋子Unicode：白在前，黑在后
+        const PIECES = {
+            wk: '♔', wq: '♕', wr: '♖', wb: '♗', wn: '♘', wp: '♙',
+            bk: '♚', bq: '♛', br: '♜', bb: '♝', bn: '♞', bp: '♟'
+        };
+        // 初始棋盘布局 [8行][8列]
+        let boardData = [];
+        // 当前回合：white / black
+        let currentTurn = 'white';
+        // 选中坐标 {x,y}
+        let selected = null;
+        // 可移动点位数组
+        let moveList = [];
+
+        // 初始化棋盘布局
+        function initBoardData() {
+            // 清空
+            boardData = [];
+            // 第0行：黑后排 车马象王后象马车
+            boardData.push(['br','bn','bb','bq','bk','bb','bn','br']);
+            // 第1行：黑兵
+            boardData.push(['bp','bp','bp','bp','bp','bp','bp','bp']);
+            // 中间4行空
+            for(let i=0;i<4;i++) boardData.push(Array(8).fill(''));
+            // 第6行：白兵
+            boardData.push(['wp','wp','wp','wp','wp','wp','wp','wp']);
+            // 第7行：白后排
+            boardData.push(['wr','wn','wb','wq','wk','wb','wn','wr']);
+        }
+
+        // 渲染棋盘、序号
+        function renderBoard() {
+            const boardEl = document.getElementById('board');
+            const numCol = document.getElementById('numCol');
+            const letterRow = document.getElementById('letterRow');
+            boardEl.innerHTML = '';
+            numCol.innerHTML = '';
+            letterRow.innerHTML = '';
+
+            // 左侧数字 8 ~ 1
+            for(let i=8;i>=1;i--){
+                const div = document.createElement('div');
+                div.className = 'num-item';
+                div.textContent = i;
+                numCol.appendChild(div);
+            }
+            // 底部字母 a~h
+            const letters = ['a','b','c','d','e','f','g','h'];
+            letters.forEach(l=>{
+                const div = document.createElement('div');
+                div.className = 'letter-item';
+                div.textContent = l;
+                letterRow.appendChild(div);
+            });
+
+            // 生成8*8格子
+            for(let y=0;y<8;y++){
+                for(let x=0;x<8;x++){
+                    const cell = document.createElement('div');
+                    // 深浅格交替
+                    const isDark = (x + y) % 2 === 1;
+                    cell.className = 'cell ' + (isDark ? 'dark' : 'light');
+                    cell.dataset.x = x;
+                    cell.dataset.y = y;
+                    // 填入棋子
+                    const piece = boardData[y][x];
+                    if(piece) cell.textContent = PIECES[piece];
+
+                    // 选中样式
+                    if(selected && selected.x === x && selected.y === y){
+                        cell.classList.add('selected');
+                    }
+                    // 可走点位
+                    const isMove = moveList.some(p=>p.x===x&&p.y===y);
+                    if(isMove){
+                        // 有棋子=可吃子
+                        if(boardData[y][x]){
+                            cell.classList.add('capture');
+                        }else{
+                            cell.classList.add('move-point');
+                        }
+                    }
+                    // 点击事件
+                    cell.onclick = () => cellClick(x,y);
+                    boardEl.appendChild(cell);
+                }
+            }
+            // 更新回合文字
+            document.getElementById('turnTip').textContent = 
+                currentTurn === 'white' ? '轮到：白方走棋' : '轮到：黑方走棋';
+        }
+
+        // 格子点击逻辑
+        function cellClick(x,y) {
+            const piece = boardData[y][x];
+            // 情况1：已有选中棋子，点击可走位置 → 落子
+            if(selected && moveList.some(p=>p.x===x&&p.y===y)){
+                movePiece(selected.x, selected.y, x, y);
+                selected = null;
+                moveList = [];
+                renderBoard();
+                return;
+            }
+
+            // 情况2：点击己方棋子，选中并计算可走范围
+            if(piece && isOwnPiece(piece, currentTurn)){
+                selected = {x,y};
+                moveList = getValidMoves(x,y,piece);
+                renderBoard();
+                return;
+            }
+
+            // 其他情况：清空选中
+            selected = null;
+            moveList = [];
+            renderBoard();
+        }
+
+        // 判断是否是当前回合己方棋子
+        function isOwnPiece(piece, turn) {
+            return turn === 'white' ? piece.startsWith('w') : piece.startsWith('b');
+        }
+
+        // 棋子颜色反转
+        function getOppositeColor(turn) {
+            return turn === 'white' ? 'black' : 'white';
+        }
+
+        // 移动棋子 + 切换回合
+        function movePiece(sx,sy,ex,ey) {
+            boardData[ey][ex] = boardData[sy][sx];
+            boardData[sy][sx] = '';
+            // 切换回合
+            currentTurn = getOppositeColor(currentTurn);
+        }
+
+        // 计算单个棋子合法走法（基础规则：王、后、车、象、马、兵）
+        function getValidMoves(x, y, piece) {
+            const moves = [];
+            const color = piece[0]; // w / b
+            const type = piece[1];
+            const dir = color === 'w' ? -1 : 1; // 白兵向上(y减小)，黑兵向下(y增大)
+
+            switch(type){
+                // 车：横竖无限走
+                case 'r':
+                    addLineMoves(x,y, [[1,0],[-1,0],[0,1],[0,-1]], moves, color);
+                    break;
+                // 象：斜向无限
+                case 'b':
+                    addLineMoves(x,y, [[1,1],[1,-1],[-1,1],[-1,-1]], moves, color);
+                    break;
+                // 后=车+象
+                case 'q':
+                    addLineMoves(x,y, [[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]], moves, color);
+                    break;
+                // 马：日字
+                case 'n':
+                    const knight = [[2,1],[2,-1],[-2,1],[-2,-1],[1,2],[1,-2],[-1,2],[-1,-2]];
+                    knight.forEach(([dx,dy])=>{
+                        const nx = x+dx, ny = y+dy;
+                        if(checkBound(nx,ny) && canStep(nx,ny,color)) moves.push({x:nx,y:ny});
+                    });
+                    break;
+                // 王：四周一格
+                case 'k':
+                    const king = [[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]];
+                    king.forEach(([dx,dy])=>{
+                        const nx = x+dx, ny = y+dy;
+                        if(checkBound(nx,ny) && canStep(nx,ny,color)) moves.push({x:nx,y:ny});
+                    });
+                    break;
+                // 兵：前进、吃斜向
+                case 'p':
+                    // 前进一格
+                    let ny = y + dir;
+                    if(checkBound(x,ny) && !boardData[ny][x]){
+                        moves.push({x,y:ny});
+                        // 初始位置可走两格
+                        const startY = color === 'w' ? 6 : 1;
+                        if(y === startY){
+                            const ny2 = y + dir*2;
+                            if(!boardData[ny2][x]) moves.push({x,y:ny2});
+                        }
+                    }
+                    // 斜向吃子
+                    [-1,1].forEach(dx=>{
+                        const nx = x+dx;
+                        const ny = y+dir;
+                        if(checkBound(nx,ny) && boardData[ny][nx] && !isOwnPiece(boardData[ny][nx], color==='w'?'white':'black')){
+                            moves.push({x:nx,y:ny});
+                        }
+                    })
+                    break;
+            }
+            return moves;
+        }
+
+        // 边界校验
+        function checkBound(x,y) {
+            return x>=0 && x<8 && y>=0 && y<8;
+        }
+
+        // 格子能否落脚：空 / 敌方棋子
+        function canStep(x,y,ownColor) {
+            const target = boardData[y][x];
+            if(!target) return true;
+            return target[0] !== ownColor;
+        }
+
+        // 横竖斜长距离行走遍历（车、象、后通用）
+        function addLineMoves(x,y,dirs,moves,ownColor) {
+            dirs.forEach(([dx,dy])=>{
+                let nx = x + dx;
+                let ny = y + dy;
+                while(checkBound(nx,ny)){
+                    const tar = boardData[ny][nx];
+                    // 空格：加入继续走
+                    if(!tar){
+                        moves.push({x:nx,y:ny});
+                    }else{
+                        // 敌方棋子：加入后终止
+                        if(tar[0] !== ownColor) moves.push({x:nx,y:ny});
+                        break;
+                    }
+                    nx += dx;
+                    ny += dy;
+                }
+            })
+        }
+
+        // 重置游戏
+        function resetGame() {
+            currentTurn = 'white';
+            selected = null;
+            moveList = [];
+            initBoardData();
+            renderBoard();
+        }
+
+        // 页面加载初始化
+        resetGame();
+    </script>
+</body>
+</html>
