@@ -1,0 +1,1525 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>拉斯维加斯 · 豪华版 (Las Vegas Royale)</title>
+<style>
+:root{
+  --bg1:#0b0618; --bg2:#160b2e; --gold:#f5c542; --gold2:#ffe08a;
+  --neon1:#ff3d81; --neon2:#22e6ff; --neon3:#7c4dff;
+  --card:#1d1236; --card2:#251748; --ink:#f3edff; --dim:#a99cd0;
+  --ok:#3ddc84; --bad:#ff5470;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  font-family:"Segoe UI","Microsoft YaHei",system-ui,sans-serif;
+  background:radial-gradient(1200px 700px at 50% -10%,#2a1258 0%,var(--bg2) 45%,var(--bg1) 100%);
+  color:var(--ink); overflow-x:hidden; min-height:100vh;
+}
+button{font-family:inherit;cursor:pointer;border:none}
+.hidden{display:none!important}
+
+/* ---------- header ---------- */
+header{
+  display:flex;align-items:center;gap:14px;padding:10px 18px;
+  background:linear-gradient(180deg,rgba(0,0,0,.55),rgba(0,0,0,.15));
+  border-bottom:1px solid rgba(245,197,66,.25); flex-wrap:wrap;
+}
+.logo{font-size:22px;font-weight:800;letter-spacing:2px;color:var(--gold);
+  text-shadow:0 0 14px rgba(245,197,66,.55)}
+.logo small{font-size:12px;color:var(--dim);letter-spacing:4px;display:block;font-weight:400}
+.hspace{flex:1}
+.hbtn{background:rgba(255,255,255,.07);color:var(--ink);border:1px solid rgba(255,255,255,.18);
+  padding:7px 14px;border-radius:20px;font-size:13px;transition:.15s}
+.hbtn:hover{background:rgba(255,255,255,.16)}
+#roundBadge{background:linear-gradient(135deg,var(--neon1),var(--neon3));
+  padding:7px 18px;border-radius:20px;font-weight:700;font-size:14px;
+  box-shadow:0 0 16px rgba(255,61,129,.4)}
+
+/* ---------- layout ---------- */
+#main{display:flex;gap:14px;padding:14px 18px;max-width:1500px;margin:0 auto;align-items:flex-start}
+#casinoGrid{flex:1;display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+@media(max-width:1100px){#main{flex-direction:column}#casinoGrid{grid-template-columns:repeat(2,1fr)}}
+#side{width:280px;flex-shrink:0;display:flex;flex-direction:column;gap:12px}
+@media(max-width:1100px){#side{width:100%}}
+
+/* ---------- casino card ---------- */
+.casino{
+  background:linear-gradient(160deg,var(--card) 0%,var(--card2) 100%);
+  border:1px solid rgba(124,77,255,.35);border-radius:14px;padding:12px;
+  position:relative;min-height:190px;transition:.25s;overflow:hidden;
+}
+.casino.active{border-color:var(--gold);box-shadow:0 0 24px rgba(245,197,66,.35);transform:translateY(-2px)}
+.casino.flash{animation:flash 1s ease}
+@keyframes flash{0%{box-shadow:0 0 0 rgba(245,197,66,0)}40%{box-shadow:0 0 42px rgba(245,197,66,.8)}100%{box-shadow:0 0 0 rgba(245,197,66,0)}}
+.casino.closed{filter:grayscale(.7) brightness(.6)}
+.cname{display:flex;align-items:baseline;gap:8px}
+.cnum{font-size:26px;font-weight:900;color:var(--gold);text-shadow:0 0 10px rgba(245,197,66,.5)}
+.ctitle{font-weight:700;font-size:15px}
+.tileBadge{
+  margin-left:auto;font-size:11px;font-weight:700;padding:3px 9px;border-radius:12px;
+  background:linear-gradient(135deg,var(--neon2),var(--neon3));color:#08131a;white-space:nowrap;
+  box-shadow:0 0 10px rgba(34,230,255,.35);cursor:help
+}
+.bills{display:flex;gap:8px;margin:9px 0;min-height:44px}
+.bill{
+  flex:1;border-radius:8px;padding:7px 4px;text-align:center;font-weight:900;font-size:15px;
+  border:2px solid rgba(61,220,132,.7);color:#c9ffe2;
+  background:linear-gradient(160deg,rgba(61,220,132,.16),rgba(61,220,132,.05));
+  text-shadow:0 0 8px rgba(61,220,132,.5)
+}
+.bill.lo{border-color:rgba(255,224,138,.6);color:#ffedbd;
+  background:linear-gradient(160deg,rgba(245,197,66,.14),rgba(245,197,66,.04));
+  text-shadow:0 0 8px rgba(245,197,66,.5)}
+.bill.taken{opacity:.18;filter:grayscale(1)}
+.diceArea{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-start;margin-top:4px}
+.pgroup{display:flex;flex-direction:column;gap:3px;background:rgba(0,0,0,.28);
+  border-radius:10px;padding:6px 8px;border:1px solid rgba(255,255,255,.08)}
+.pgroup .plabel{font-size:11px;font-weight:700;display:flex;align-items:center;gap:5px}
+.pdot{width:10px;height:10px;border-radius:50%;display:inline-block;box-shadow:0 0 6px currentColor}
+.pval{font-size:11px;color:var(--dim);font-weight:400;margin-left:2px}
+.crow{display:flex;flex-wrap:wrap;gap:4px;align-items:flex-end}
+.closedTag{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  font-weight:900;font-size:26px;letter-spacing:6px;color:#ffd7e2;
+  background:repeating-linear-gradient(45deg,rgba(255,61,129,.16) 0 14px,rgba(0,0,0,.34) 14px 28px);
+  z-index:3}
+.tileState{font-size:11px;color:var(--neon2);margin-top:4px;font-weight:600}
+
+/* ---------- dice ---------- */
+.die{
+  display:inline-block;
+  width:26px;height:26px;border-radius:6px;background:#fdfdf8;position:relative;flex-shrink:0;
+  box-shadow:0 2px 5px rgba(0,0,0,.5), inset 0 -3px 0 rgba(0,0,0,.12);
+}
+.die.big{width:40px;height:40px;border-radius:9px;box-shadow:0 3px 8px rgba(0,0,0,.55),0 0 12px rgba(245,197,66,.45), inset 0 -4px 0 rgba(0,0,0,.12);outline:2px solid var(--gold)}
+.die.black{background:#222;outline:1.5px solid #666}
+.die.black .pip{background:#ff5470;box-shadow:0 0 4px rgba(255,84,112,.8)}
+.die.black.big{outline:2px solid var(--bad)}
+.die.grey{background:#9a94ad}
+.pip{position:absolute;width:22%;height:22%;background:#1a1a2e;border-radius:50%;transform:translate(-50%,-50%)}
+.die.big .pip{width:20%}
+/* arena dice bigger */
+.arena .die{width:44px;height:44px;border-radius:9px;cursor:pointer;transition:.12s}
+.arena .die.big{width:68px;height:68px;border-radius:13px}
+.arena .die:hover{transform:translateY(-3px) scale(1.06)}
+.arena .die.sel{outline:3px solid var(--gold);box-shadow:0 0 18px rgba(245,197,66,.7)}
+
+/* ---------- side panels ---------- */
+.panel{background:linear-gradient(160deg,var(--card),var(--card2));border:1px solid rgba(124,77,255,.3);
+  border-radius:14px;padding:12px}
+.panel h3{font-size:13px;letter-spacing:2px;color:var(--gold);margin-bottom:9px;font-weight:800}
+.prow{display:flex;align-items:center;gap:8px;padding:7px 8px;border-radius:10px;margin-bottom:6px;
+  background:rgba(0,0,0,.25);border:1px solid transparent;transition:.2s}
+.prow.turn{border-color:var(--gold);box-shadow:0 0 14px rgba(245,197,66,.28)}
+.prow.me{background:rgba(124,77,255,.16)}
+.pname{font-weight:700;font-size:13px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ptag{font-size:10px;color:var(--dim);border:1px solid rgba(255,255,255,.2);border-radius:8px;padding:1px 6px}
+.pcash{font-size:12px;color:#c9ffe2;font-weight:700}
+.pchips{font-size:12px;color:var(--gold2);font-weight:700}
+.pdice{font-size:12px;color:var(--dim)}
+#log{max-height:230px;overflow-y:auto;font-size:12px;line-height:1.7;color:var(--dim)}
+#log b{color:var(--ink)}
+#log .hi{color:var(--gold)}
+#log .money{color:#c9ffe2}
+
+/* ---------- action bar ---------- */
+#actionBar{
+  position:sticky;bottom:0;z-index:20;margin:10px auto 0;max-width:1500px;
+  background:linear-gradient(180deg,rgba(22,11,46,.6),rgba(11,6,24,.95));
+  border-top:1px solid rgba(245,197,66,.3);padding:12px 18px;
+  display:flex;gap:12px;align-items:center;flex-wrap:wrap;backdrop-filter:blur(6px)
+}
+#turnInfo{font-weight:800;font-size:15px;min-width:170px}
+#turnInfo .sub{display:block;font-size:11px;color:var(--dim);font-weight:400}
+.bigbtn{
+  background:linear-gradient(135deg,var(--gold),#e8a020);color:#241500;font-weight:900;
+  padding:12px 30px;border-radius:12px;font-size:17px;letter-spacing:2px;
+  box-shadow:0 4px 18px rgba(245,197,66,.45);transition:.15s
+}
+.bigbtn:hover{transform:translateY(-2px);box-shadow:0 7px 24px rgba(245,197,66,.6)}
+.bigbtn:disabled{opacity:.35;cursor:not-allowed;transform:none;box-shadow:none}
+.chipbtn{
+  background:linear-gradient(135deg,#3a2f63,#241a45);color:var(--gold2);
+  border:1.5px solid var(--gold);padding:10px 18px;border-radius:12px;font-weight:800;font-size:14px
+}
+.chipbtn:disabled{opacity:.3;cursor:not-allowed}
+.numBtns{display:flex;gap:8px;flex-wrap:wrap}
+.nbtn{
+  width:52px;height:52px;border-radius:12px;background:#fdfdf8;color:#1a1a2e;
+  font-size:22px;font-weight:900;box-shadow:0 3px 10px rgba(0,0,0,.5);transition:.12s;position:relative
+}
+.nbtn:hover{transform:translateY(-3px)}
+.nbtn:disabled{opacity:.25;cursor:not-allowed;transform:none}
+.nbtn .cnt{position:absolute;top:-8px;right:-8px;background:var(--neon1);color:#fff;font-size:11px;
+  width:20px;height:20px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800}
+#arena{display:flex;gap:10px;flex-wrap:wrap;align-items:center;min-height:70px;flex:1}
+.arenaBox{background:radial-gradient(300px 120px at 50% 50%,#241a45,#160b2e);
+  border:1px solid rgba(124,77,255,.4);border-radius:14px;padding:12px 16px;min-height:70px;
+  display:flex;gap:10px;flex-wrap:wrap;align-items:center;min-width:200px;flex:1}
+#arenaHint{font-size:12px;color:var(--dim)}
+
+/* ---------- modals ---------- */
+#overlay{position:fixed;inset:0;background:rgba(5,2,12,.78);z-index:100;display:flex;
+  align-items:center;justify-content:center;backdrop-filter:blur(4px);padding:16px}
+.modal{
+  background:linear-gradient(165deg,#241748,#160b2e);border:1px solid rgba(245,197,66,.4);
+  border-radius:18px;padding:26px;max-width:640px;width:100%;max-height:88vh;overflow-y:auto;
+  box-shadow:0 0 60px rgba(124,77,255,.4);text-align:center
+}
+.modal h2{color:var(--gold);margin-bottom:6px;font-size:22px;letter-spacing:2px}
+.modal .msub{color:var(--dim);font-size:13px;margin-bottom:16px}
+.modal .mbody{font-size:14px;line-height:1.8;margin-bottom:18px;text-align:left}
+.modal .mbody.center{text-align:center}
+.mbtns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.mbtn{background:linear-gradient(135deg,var(--neon1),var(--neon3));color:#fff;font-weight:800;
+  padding:11px 24px;border-radius:12px;font-size:15px;transition:.15s;box-shadow:0 3px 14px rgba(255,61,129,.35)}
+.mbtn:hover{transform:translateY(-2px)}
+.mbtn.gold{background:linear-gradient(135deg,var(--gold),#e8a020);color:#241500}
+.mbtn.ghost{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.25);box-shadow:none}
+.mbtn:disabled{opacity:.35;cursor:not-allowed;transform:none}
+.rule-tbl{width:100%;border-collapse:collapse;font-size:12.5px;margin:8px 0}
+.rule-tbl td,.rule-tbl th{border:1px solid rgba(255,255,255,.15);padding:6px 8px;text-align:left;vertical-align:top}
+.rule-tbl th{color:var(--gold);background:rgba(245,197,66,.08)}
+.rule-tbl td b{color:var(--gold2)}
+
+/* ---------- setup ---------- */
+#setup{position:fixed;inset:0;z-index:90;display:flex;align-items:center;justify-content:center;
+  background:radial-gradient(900px 600px at 50% 20%,#2a1258,var(--bg1) 70%);overflow-y:auto;padding:20px}
+.setupCard{background:linear-gradient(165deg,#241748,#150a2c);border:1px solid rgba(245,197,66,.4);
+  border-radius:20px;padding:34px;max-width:560px;width:100%;box-shadow:0 0 80px rgba(124,77,255,.35)}
+.setupCard h1{color:var(--gold);text-align:center;font-size:30px;letter-spacing:4px;
+  text-shadow:0 0 18px rgba(245,197,66,.5)}
+.setupCard .sub{text-align:center;color:var(--dim);font-size:13px;margin:6px 0 22px;letter-spacing:2px}
+.pcfg{display:flex;align-items:center;gap:10px;margin-bottom:10px;background:rgba(0,0,0,.28);
+  padding:9px 12px;border-radius:12px}
+.pcfg input{flex:1;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.2);
+  color:var(--ink);padding:8px 12px;border-radius:9px;font-size:14px;min-width:0}
+.pcfg input:focus{outline:1px solid var(--gold)}
+.typeSw{display:flex;border:1px solid rgba(255,255,255,.25);border-radius:9px;overflow:hidden;flex-shrink:0}
+.typeSw button{padding:7px 13px;font-size:12px;font-weight:700;background:transparent;color:var(--dim)}
+.typeSw button.on{background:linear-gradient(135deg,var(--neon1),var(--neon3));color:#fff}
+#npBtns{display:flex;gap:8px;justify-content:center;margin-bottom:18px}
+#npBtns button{width:42px;height:42px;border-radius:11px;font-size:17px;font-weight:900;
+  background:rgba(255,255,255,.08);color:var(--ink);border:1px solid rgba(255,255,255,.2)}
+#npBtns button.on{background:linear-gradient(135deg,var(--gold),#e8a020);color:#241500}
+.setupNote{font-size:12px;color:var(--dim);text-align:center;margin:14px 0;line-height:1.8}
+
+/* ---------- toast / banner ---------- */
+#banner{position:fixed;top:38%;left:50%;transform:translate(-50%,-50%) scale(.8);z-index:120;
+  font-size:44px;font-weight:900;letter-spacing:6px;color:var(--gold);
+  text-shadow:0 0 30px rgba(245,197,66,.8),0 0 8px rgba(0,0,0,.8);
+  opacity:0;pointer-events:none;transition:.35s;text-align:center;white-space:nowrap}
+#banner.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
+#banner small{display:block;font-size:15px;letter-spacing:3px;color:var(--ink);margin-top:8px}
+.podium{display:flex;justify-content:center;gap:14px;align-items:flex-end;margin:20px 0}
+.pod{background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.15);border-radius:12px;padding:14px;text-align:center;min-width:120px}
+.pod .rank{font-size:26px;font-weight:900;color:var(--gold)}
+.pod .pn{font-weight:800;margin:4px 0}
+.pod .pv{color:#c9ffe2;font-weight:700;font-size:13px}
+.pod.first{border-color:var(--gold);box-shadow:0 0 24px rgba(245,197,66,.4);transform:scale(1.1)}
+.settleRow{display:flex;justify-content:space-between;gap:8px;padding:7px 4px;border-bottom:1px dashed rgba(255,255,255,.12);font-size:13px}
+.settleRow b{color:var(--gold2)}
+.minidie{display:inline-block;vertical-align:middle;margin:0 2px}
+.minidie .die{width:34px;height:34px;border-radius:8px;box-shadow:0 3px 8px rgba(0,0,0,.55), inset 0 -4px 0 rgba(0,0,0,.12)}
+.minidie .die .pip{width:19%}
+.modal.mini{max-width:430px;padding:20px 22px}
+.modal.mini h2{font-size:18px}
+/* ---------- 暂停小提示(不遮挡画面) ---------- */
+#pauseTip{position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:130;
+  background:linear-gradient(135deg,var(--neon1),var(--neon3));color:#fff;
+  font-weight:800;font-size:14px;padding:9px 22px;border-radius:22px;cursor:pointer;
+  box-shadow:0 4px 20px rgba(255,61,129,.5);animation:pulse 1.2s infinite}
+@keyframes pulse{0%,100%{box-shadow:0 4px 20px rgba(255,61,129,.5)}50%{box-shadow:0 4px 32px rgba(255,61,129,.85)}}
+</style>
+</head>
+<body>
+
+<header id="hdr" class="hidden">
+  <div class="logo">拉斯维加斯 · 豪华版<small>LAS VEGAS ROYALE</small></div>
+  <div id="roundBadge">第 1 / 3 轮</div>
+  <div class="hspace"></div>
+  <button class="hbtn" id="btnRules">规则</button>
+  <button class="hbtn" id="btnSound">音效:开</button>
+  <button class="hbtn" id="btnPause">暂停</button>
+  <button class="hbtn" id="btnRestart">重新开始</button>
+</header>
+
+<div id="main" class="hidden">
+  <div id="casinoGrid"></div>
+  <div id="side">
+    <div class="panel"><h3>玩 家</h3><div id="playersPanel"></div></div>
+    <div class="panel"><h3>对局记录</h3><div id="log"></div></div>
+  </div>
+</div>
+
+<div id="actionBar" class="hidden">
+  <div id="turnInfo">—<span class="sub" id="turnSub"></span></div>
+  <button class="bigbtn" id="btnRoll">掷 骰 子</button>
+  <div id="numBtns" class="numBtns"></div>
+  <button class="chipbtn" id="btnChip">支付筹码(1枚) 弃骰·跳过本回合</button>
+  <div class="arenaBox arena" id="arena"><span id="arenaHint">骰子竞技场</span></div>
+</div>
+
+<div id="setup">
+  <div class="setupCard">
+    <h1>拉斯维加斯 · 豪华版</h1>
+    <div class="sub">LAS VEGAS ROYALE — 大骰子 · 筹码 · 11 间豪华赌场</div>
+    <div id="npBtns"></div>
+    <div id="pcfgs"></div>
+    <div class="setupNote">
+      每人 7 颗小骰子 + 1 颗大骰子（结算算 2 颗）· 3 轮制 · 第二名也有奖<br>
+      每轮 6 间赌场随机获得特殊效果 · 2 人局有荷官中立骰搅局
+    </div>
+    <div class="mbtns"><button class="mbtn gold" id="btnStart" style="font-size:18px;padding:14px 46px">进 场 开 赌</button></div>
+  </div>
+</div>
+
+<div id="overlay" class="hidden"></div>
+<div id="pauseTip" class="hidden">‖ 已暂停 · 点击继续</div>
+<div id="banner"></div>
+
+<script>
+/* =====================================================================
+   拉斯维加斯 · 豪华版 (Las Vegas Royale) — 单文件网页游戏
+   规则: 3轮制 / 7小+1大骰 / 筹码 / 第二名得奖 / 11种豪华赌场板块 / 2人局中立骰
+   ===================================================================== */
+'use strict';
+const HAS_UI = (typeof document!=='undefined' && !!document.getElementById);
+const $=id=>document.getElementById(id);
+
+/* ---------------- 常量 ---------------- */
+const MONEY_MIN=30, MONEY_MAX=100;              // 面值单位: 千 (K)
+const DECK_COUNTS={30:14,40:13,50:13,60:12,70:11,80:10,90:9,100:8}; // 90张
+const PLAYER_COLORS=['#ff5470','#3aa0ff','#3ddc84','#c77dff','#ff9f43'];
+const PNAME=['红','蓝','绿','紫','橙'];
+const CHIP_VALUE=10000;
+const AI_PACE=1500;      // AI 每步停留(ms) — 让玩家看清电脑动作
+const AI_PACE2=1100;
+
+const TILES=[
+ {id:'A1',name:'幸运拳', desc:'激活:秘密藏1-3个代币,左手玩家猜。猜错你赢:1个=2筹码 / 2个=$30K / 3个=$40K'},
+ {id:'A2',name:'累积奖池',desc:'激活:掷2颗黑骰,出7或对子拿走奖池($30K起,每失手涨$10K至$80K),赢后回$30K'},
+ {id:'B1',name:'黄金时段',desc:'结算前:独领者掷2颗黑骰,可选0-2颗放入任意未结算赌场,算自己的骰子'},
+ {id:'B2',name:'五五开',  desc:'激活:第一次掷2骰定基准,之后押大/小/相等(与上一次合计比较),押中奖金区前进(2筹码-$30K-$40K-$50K-$60K),可随时收手,押错分文不收'},
+ {id:'C1',name:'高五',    desc:'第一个在此赌场凑足5点(大骰算2)者夺得$100,000代币,结算时兑现'},
+ {id:'C2',name:'霉运',    desc:'结算前:此赌场骰子最少的每位玩家(含没放的,算0)罚$50,000'},
+ {id:'D1',name:'发薪日',  desc:'激活:你有骰子的赌场数×$10K;$10K/$20K折成1/2枚筹码'},
+ {id:'D2',name:'强势玩法',desc:'激活:若你独自领先,拿代币;之后每回合可跳过掷骰,改把1颗剩余骰子转成任意点数放入。若失去独领,代币归还'},
+ {id:'E1',name:'禁止入内',desc:'激活:可关闭任意一家赌场(含自己所在的,也可不动禁令),每激活一次跑道前进一格:2筹码-$0-$30K-$0-$40K-$0(循环)'},
+ {id:'E2',name:'击倒？',  desc:'激活:每个对手须放1颗剩余骰子进吧台(不计结算,每人吧台最多2颗),你取回自己吧台的骰子'},
+ {id:'G', name:'黑箱',    desc:'结算:赢家左手玩家把6个代币(3×$0,2×$20K,1×$60K)分两堆盖住,赢家选一堆'},
+];
+const TILE_MAP={}; TILES.forEach(t=>TILE_MAP[t.id]=t);
+const E1_TRACK=['chip2',0,30,0,40,0];      // E1 跑道(单位:千美元) 2筹码-0-$30K-0-$40K-0 循环
+const B2_LADDER=[0,{chips:2},30000,40000,50000,60000];
+const G_TOKENS=[0,0,0,20000,20000,60000];
+const CASINO_NAMES=['金块赌场','百乐宫','威尼斯人','凯撒宫','马戏城','星际之门'];
+
+/* ---------------- 状态 ---------------- */
+let state=null;
+let soundOn=true;
+const S=()=>state;
+
+function freshState(){
+  return {
+    round:1, phase:'setup', players:[], turnPtr:0, roller:null,
+    casinos:[], deck:[], roundTakes:[], log:[], startedBy:0,
+    over:false, ui:{busy:false}
+  };
+}
+function newCasinos(){
+  const arr=[];
+  for(let n=1;n<=6;n++) arr.push({n,name:CASINO_NAMES[n-1],money:[],dice:[],bar:[],
+    tile:null,tileState:{},closed:false});
+  return arr;
+}
+function buildDeck(){
+  const d=[];
+  for(const v in DECK_COUNTS) for(let i=0;i<DECK_COUNTS[v];i++) d.push(+v);
+  return shuffle(d);
+}
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+const K=v=>'$'+(v*1000).toLocaleString('en-US');
+const _sleep=ms=>new Promise(r=>setTimeout(r,ms));
+let paused=false; // 暂停开关: 按下后所有互动停止,再按继续
+async function sleep(ms){
+  let left=ms;
+  while(left>0){
+    if(paused){await _sleep(250);continue;} // 暂停期间原地等待,不推进
+    const step=Math.min(120,left);
+    await _sleep(step);left-=step;
+  }
+  while(paused)await _sleep(250);
+}
+
+/* ---------------- 日志 ---------------- */
+function log(html){
+  if(!state)return;
+  state.log.push(html);
+  if(HAS_UI){
+    const el=$('log');
+    const div=document.createElement('div'); div.innerHTML=html;
+    el.appendChild(div); el.scrollTop=el.scrollHeight;
+  }
+}
+const NM=p=>'<b>'+p.name+'</b>';
+
+/* ---------------- 音效 ---------------- */
+let AC=null;
+function beep(f,dur,type='sine',vol=.15,when=0){
+  if(!soundOn||!HAS_UI)return;
+  try{
+    AC=AC||new (window.AudioContext||window.webkitAudioContext)();
+    const o=AC.createOscillator(),g=AC.createGain();
+    o.type=type;o.frequency.value=f;o.connect(g);g.connect(AC.destination);
+    g.gain.setValueAtTime(vol,AC.currentTime+when);
+    g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+when+dur);
+    o.start(AC.currentTime+when);o.stop(AC.currentTime+when+dur+.02);
+  }catch(e){}
+}
+const sfx={
+  click:()=>beep(600,.06,'square',.08),
+  roll:()=>{beep(300,.08,'triangle',.1);beep(420,.08,'triangle',.1,.09);beep(560,.1,'triangle',.1,.18);},
+  place:()=>beep(880,.07,'sine',.12),
+  cash:()=>{beep(1200,.09,'sine',.14);beep(1600,.12,'sine',.14,.1);},
+  bad:()=>{beep(220,.2,'sawtooth',.12);beep(160,.28,'sawtooth',.12,.14);},
+  win:()=>{[523,659,784,1046].forEach((f,i)=>beep(f,.16,'triangle',.14,i*.13));},
+  dice:()=>{for(let i=0;i<5;i++)beep(200+Math.random()*500,.05,'square',.06,i*.05);}
+};
+
+/* ---------------- 骰子渲染 ---------------- */
+const PIPS={1:[50,50],2:[28,28,72,72],3:[28,28,50,50,72,72],
+ 4:[28,28,72,28,28,72,72,72],5:[28,28,72,28,50,50,28,72,72,72],
+ 6:[28,26,72,26,28,50,72,50,28,74,72,74]};
+function dieHTML(v,big,cls){
+  let s='<span class="die '+(big?'big ':'')+(cls||'')+'">';
+  for(let i=0;i<PIPS[v].length;i+=2){
+    s+='<i class="pip" style="left:'+PIPS[v][i]+'%;top:'+PIPS[v][i+1]+'%"></i>';
+  }
+  return s+'</span>';
+}
+
+/* =====================================================================
+   游戏流程
+   ===================================================================== */
+function startGameFromConfig(cfg){
+  state=freshState();
+  state.players=cfg.map((c,i)=>({
+    id:i,name:c.name||'玩家'+(i+1),ai:!!c.ai,color:PLAYER_COLORS[i],
+    cash:0,chips:2,diceLeft:8,hasBiggy:true,d2Token:false
+  }));
+  state.casinos=newCasinos();
+  state.deck=buildDeck();
+  state.phase='idle';
+  log('欢迎来到拉斯维加斯豪华版! '+state.players.map(NM).join('、')+' 入场。');
+  gameLoop(); // async, 不await
+}
+
+async function gameLoop(){
+  while(state.round<=3){
+    await startRound();
+    await playRound();
+    await settleRound();
+    if(state.round<3){ state.round++; }
+    else break;
+  }
+  state.phase='gameover';
+  await showFinal();
+}
+
+/* ---------- 轮开始 ---------- */
+async function startRound(){
+  state.phase='roundStart';
+  state.casinos.forEach(cz=>{cz.money=[];cz.dice=[];cz.tile=null;cz.tileState={};cz.closed=false;cz.bar=[];});
+  // 发钞: 抽12张配6对, 按合计从高到低放入 6→1
+  const draw=state.deck.splice(0,12);
+  const pairs=[];
+  for(let i=0;i<12;i+=2) pairs.push([draw[i],draw[i+1]]);
+  pairs.sort((a,b)=>(b[0]+b[1])-(a[0]+a[1]));
+  for(let n=6;n>=1;n--){
+    const pr=pairs[6-n];
+    pr.sort((a,b)=>b-a);
+    state.casinos[n-1].money=[pr[0],pr[1]];
+  }
+  // 抽6块板块放 1-6 号赌场
+  const tl=shuffle([...TILES]).slice(0,6);
+  for(let n=1;n<=6;n++){ state.casinos[n-1].tile=tl[n-1].id; }
+  // 第2/3轮: 每人+2筹码
+  if(state.round>1) state.players.forEach(p=>p.chips+=2);
+  // 每轮重置: 骰子补满8颗,大骰标记复位
+  state.players.forEach(p=>{p.diceLeft=8;p.hasBiggy=true;p._rolled=null;});
+  // 起始玩家: 上一轮最高钞票得主
+  if(state.round>1&&state.roundTakes.length){
+    const best=state.roundTakes.reduce((a,b)=>b.v>a.v?b:a);
+    const sb=Number(best.pid);
+    state.startedBy=Number.isInteger(sb)?sb:0;
+  }
+  // 指针预退一位: playRound 从 turnPtr+1 开始找 → 首个行动者正好是 startedBy
+  state.turnPtr=(state.startedBy+state.players.length-1)%state.players.length;
+  state.roundTakes=[];
+  render();
+  await banner('第 '+state.round+' 轮',
+    tl.map((t,i)=>(i+1)+'号·'+t.name).join('  '));
+  log('<span class="hi">—— 第 '+state.round+' 轮开始 ——</span> 起始:'+NM(state.players[state.startedBy]));
+  log('赌场板块: '+tl.map((t,i)=>(i+1)+'·'+t.name).join(' / '));
+  // 2人局: 中立骰
+  if(state.players.length===2){
+    const nd=[];for(let i=0;i<8;i++)nd.push({v:1+Math.floor(Math.random()*6),big:i===0});
+    nd.forEach(d=>state.casinos[d.v-1].dice.push({pid:'N',big:d.big,black:false}));
+    sfx.dice();
+    log('荷官掷出中立骰: '+nd.map(d=>d.v+(d.big?'(大)':'')).join(' '));
+    render();
+    await sleep(AI_PACE);
+  }
+}
+
+/* ---------- 轮中 ---------- */
+function playersWithDice(){return state.players.filter(p=>p.diceLeft>0);}
+async function playRound(){
+  let guard=0;
+  while(guard++<2000){
+    const alive=playersWithDice();
+    if(!alive.length)break;
+    // 找下一个有骰子的玩家(从当前指针的下一位开始 → 严格轮流)
+    let n=state.players.length,pi=state.turnPtr,cur=null;
+    for(let i=1;i<=n;i++){
+      const cand=state.players[(pi+i)%n];
+      if(cand.diceLeft>0){cur=cand;state.turnPtr=(pi+i)%n;break;}
+    }
+    if(!cur)break;
+    render();
+    if(cur.ai) await aiTurn(cur);
+    else await humanTurn(cur);
+  }
+}
+function rollDice(p){
+  const dice=[];
+  for(let i=0;i<p.diceLeft;i++){
+    const big=(i===p.diceLeft-1&&p.hasBiggy);
+    dice.push({v:1+Math.floor(Math.random()*6),big});
+  }
+  return dice;
+}
+function legalNumbers(dice,closedCasino){
+  const set={};
+  dice.forEach(d=>set[d.v]=(set[d.v]||0)+1);
+  return Object.keys(set).map(Number).filter(n=>{
+    const cz=state.casinos[n-1];
+    return !cz.closed;
+  });
+}
+async function doPlace(p,dice,n,quiet){
+  const cz=state.casinos[n-1];
+  const sel=dice.filter(d=>d.v===n);
+  sel.forEach(d=>cz.dice.push({pid:p.id,big:d.big,black:false}));
+  if(sel.some(d=>d.big))p.hasBiggy=false;
+  p.diceLeft-=sel.length;
+  sfx.place();
+  log(NM(p)+' 把 '+sel.length+' 颗骰子('+(sel.some(d=>d.big)?'含大骰':'')+') 押进 '+cz.name);
+  render();
+  await sleep(quiet?400:AI_PACE2);
+  await checkC1(cz);
+  await tileTriggers(p,cz);
+  render();
+}
+
+/* ---------- 玩家回合 ---------- */
+function waitButton(el){return new Promise(r=>{el.onclick=()=>{if(paused)return;sfx.click();r();};});}
+
+async function humanTurn(p){
+  state.phase='human'; state.roller=p.id;
+  // D2 强势玩法: 询问是否使用代币
+  const d2cz=state.casinos.find(cz=>cz.tile==='D2'&&cz.tileState&&cz.tileState.owner===p.id);
+  if(p.d2Token&&d2cz&&p.diceLeft>0){
+    const use=await modal({title:'强势玩法',sub:'你持有【强势玩法】代币',
+      body:'可以跳过掷骰,把 1 颗剩余骰子转成<b>任意点数</b>放入对应赌场(剩余 '+p.diceLeft+' 颗)。',
+      btns:[{l:'使用代币',v:1},{l:'正常掷骰',v:0}]});
+    if(use){
+      p.d2Token=false;
+      const face=await modal({title:'强势玩法',sub:'选择旋转出的点数',
+        body:'骰子将被旋转为所选点数,并放入对应编号的赌场(该赌场板块效果会触发)。',
+        btns:[1,2,3,4,5,6].map(n=>({l:n+' 号赌场',v:n}))});
+      const useBig=p.diceLeft===1&&p.hasBiggy;
+      p.diceLeft--; if(useBig)p.hasBiggy=false;
+      const cz=state.casinos[face-1];
+      cz.dice.push({pid:p.id,big:useBig,black:false});
+      sfx.place();
+      log(NM(p)+' 使用【强势玩法】:旋转1颗骰子为 '+face+' 点,押进 '+cz.name);
+      render();
+      await sleep(AI_PACE2);
+      await checkC1(cz);
+      await tileTriggers(p,cz);
+      render();
+      return;
+    }
+  }
+  // 掷骰 → 选点数 / 付筹码弃骰重掷(循环)
+  let dice=null,pick=null;
+  while(true){
+    setTurnInfo(p.name,'轮到你 — 请掷骰');
+    enableRoll(true); enableChip(p.chips>0); showNums([]);
+    renderArena([],null);
+    await waitButton($('btnRoll'));
+    enableRoll(false);enableChip(false);
+    // 掷骰
+    dice=rollDice(p);
+    p._rolled=dice;
+    sfx.roll(); renderArena(dice,p);
+    setTurnInfo(p.name,'选一个点数全部押上');
+    log(NM(p)+' 掷出: '+dice.map(d=>d.v+(d.big?'(大)':'')).join(' '));
+    render();
+    // 选点数 或 用筹码
+    const nums=legalNumbers(dice);
+    if(!nums.length){
+      // 全是关闭赌场的点数
+      toastMsg('所选点数对应赌场已全部关闭!');
+      if(p.chips>0){
+        enableChip(true);
+        const useChip=await Promise.race([
+          waitButton($('btnChip')).then(()=>'chip'),
+          new Promise(r=>setTimeout(()=>r('skip'),4000))
+        ]);
+        if(useChip==='chip'){ await payChipSkip(p); return; }
+      }
+      log(NM(p)+' 无法下注,跳过'); p._rolled=null; return;
+    }
+    enableChip(p.chips>0);
+    showNums(nums,dice);
+    pick=await Promise.race([
+      new Promise(r=>{ nums.forEach(n=>{const b=$('nb'+n);b.onclick=()=>{sfx.click();r(n);};}); }),
+      waitButton($('btnChip')).then(()=>-1)
+    ]);
+    showNums([]); enableChip(false);
+    if(pick===-1){ await payChipSkip(p); return; }
+    break;
+  }
+  p._rolled=null;
+  await doPlace(p,dice,pick);
+}
+/* 筹码规则: 付1筹码 = 对这把不满意,弃掉掷出的骰子,本回合结束(手上骰子保留,等下一回合再掷) */
+async function payChipSkip(p){
+  p.chips--;
+  sfx.bad();
+  log(NM(p)+' 支付1枚筹码,弃掉这把骰子 — 本回合结束,等下一回合!(手上仍保留 '+p.diceLeft+' 颗)');
+  if(p.ai)await showCenterMsg(esc(p.name)+' 使用筹码',
+    '对这把不满意 → 弃骰,本回合结束(剩余筹码 ×'+p.chips+')',1100);
+  p._rolled=null; renderArena([],null); render();
+}
+
+/* ---------- AI 回合 ---------- */
+async function aiTurn(p){
+  state.phase='ai'; state.roller=p.id;
+  setTurnInfo(p.name+' (电脑)','思考中…');
+  render();
+  await sleep(900);
+  // D2 token: 是否使用
+  if(p.d2Token&&Math.random()<.8){
+    const d2cz=state.casinos.find(cz=>cz.tile==='D2'&&cz.tileState&&cz.tileState.owner===p.id);
+    if(d2cz){
+      const best=bestRotateFace(p);
+      if(best.score>=15){
+        log(NM(p)+' 使用【强势玩法】代币,旋转1颗骰子为 '+best.n+' 点');
+        p.d2Token=false;
+        const useBig=p.diceLeft===1&&p.hasBiggy;
+        p.diceLeft--; if(useBig)p.hasBiggy=false;
+        const cz=state.casinos[best.n-1];
+        // 中央展示: 旋转骰子 ➜ 赌场
+        await showCenterDice([{v:best.n,big:useBig}],esc(p.name)+' 使用【强势玩法】',
+          '旋转为 '+best.n+' 点,押进 '+cz.n+'号·'+esc(cz.name));
+        cz.dice.push({pid:p.id,big:useBig,black:false});
+        sfx.place(); render();
+        await sleep(500);
+        await checkC1(cz);
+        await tileTriggers(p,cz);
+        render();
+        return;
+      }
+    }
+  }
+  // 掷骰: 中央动画窗口展示; 不满意可付筹码弃骰重掷(循环)
+  let dice=null,best=null;
+  while(true){
+    dice=rollDice(p);
+    p._rolled=dice;
+    await showAiDice(p,dice);
+    renderArena(dice,p);
+    log(NM(p)+' 掷出: '+dice.map(d=>d.v+(d.big?'(大)':'')).join(' '));
+    render();
+    await sleep(400);
+    const nums=legalNumbers(dice);
+    if(!nums.length){
+      if(p.chips>0){log(NM(p)+' 无法下注,用筹码弃骰');await payChipSkip(p);return;}
+      log(NM(p)+' 无法下注,跳过');
+      p._rolled=null;return;
+    }
+    const scores=nums.map(n=>({n,s:aiScore(p,dice,n)+Math.random()*6}));
+    scores.sort((a,b)=>b.s-a.s);
+    best=scores[0];
+    if(best.s<8&&p.chips>0&&p.diceLeft>=4&&Math.random()<.55){
+      log(NM(p)+' 不满意,支付1枚筹码弃骰 — 本回合结束');
+      await payChipSkip(p);return;
+    }
+    break;
+  }
+  // 中央展示: 押注去向(骰子 ➜ 赌场)
+  await showAiPlace(p,dice,best.n);
+  await doPlace(p,dice,best.n,true);
+}
+/* ---------- AI 操作中央展示窗口 ---------- */
+function openCenter(title,inner){
+  const ov=$('overlay');ov.classList.remove('hidden');
+  ov.innerHTML='<div class="modal mini"><h2>'+title+'</h2>'+inner+'</div>';
+}
+function closeCenter(){const ov=$('overlay');ov.classList.add('hidden');ov.innerHTML='';}
+async function showCenterMsg(title,sub,ms){
+  if(!HAS_UI){await sleep(30);return;}
+  openCenter(title,(sub?'<div class="msub" style="text-align:center">'+sub+'</div>':''));
+  await sleep(ms||AI_PACE2);
+  closeCenter();
+}
+/* 中央静态骰子展示(标题+若干颗骰+说明) */
+async function showCenterDice(diceArr,title,sub,ms){
+  if(!HAS_UI){await sleep(30);return;}
+  openCenter(title,'<div class="mbody center">'+
+    '<div style="display:flex;gap:12px;justify-content:center;align-items:center;margin:6px 0;flex-wrap:wrap">'+
+    diceArr.map(d=>dieHTML(d.v,d.big)).join('')+'</div>'+
+    (sub?'<div style="color:var(--dim);font-size:13px">'+sub+'</div>':'')+'</div>');
+  await sleep(ms||AI_PACE2);
+  closeCenter();
+}
+/* AI 掷骰: 中央滚动动画 → 定格展示 */
+async function showAiDice(p,dice){
+  if(!HAS_UI){await sleep(30);return;}
+  openCenter('<span style="color:'+p.color+'">●</span> '+esc(p.name)+' 掷骰',
+    '<div class="mbody center"><div id="aiDiceRow" style="display:flex;gap:9px;justify-content:center;flex-wrap:wrap;min-height:64px;align-items:center"></div></div>');
+  const row=$('aiDiceRow');
+  const t=setInterval(()=>{row.innerHTML=dice.map(d=>dieHTML(1+Math.floor(Math.random()*6),d.big)).join('');},90);
+  await sleep(750);
+  clearInterval(t);
+  row.innerHTML=dice.map(d=>dieHTML(d.v,d.big)).join('');
+  sfx.roll();
+  await sleep(AI_PACE2);
+  closeCenter();
+}
+/* AI 押注: 骰子 ➜ 赌场 卡片式展示 */
+async function showAiPlace(p,dice,n){
+  if(!HAS_UI){await sleep(30);return;}
+  const cz=state.casinos[n-1];
+  const sel=dice.filter(d=>d.v===n);
+  openCenter('<span style="color:'+p.color+'">●</span> '+esc(p.name)+' 押注',
+    '<div class="mbody center">'+
+    '<div style="display:flex;gap:14px;justify-content:center;align-items:center;margin:4px 0 12px;flex-wrap:wrap">'+
+      '<div style="display:flex;gap:7px">'+sel.map(d=>dieHTML(d.v,d.big)).join('')+'</div>'+
+      '<span style="font-size:32px;color:var(--gold);text-shadow:0 0 12px rgba(245,197,66,.6)">➜</span>'+
+      '<div style="text-align:center;background:rgba(245,197,66,.1);border:1.5px solid rgba(245,197,66,.5);border-radius:12px;padding:8px 18px">'+
+        '<div style="font-size:30px;font-weight:900;color:var(--gold);line-height:1">'+cz.n+'</div>'+
+        '<div style="font-weight:700;font-size:13px;margin-top:3px">'+esc(cz.name)+'</div>'+
+      '</div>'+
+    '</div>'+
+    '<div style="color:var(--dim);font-size:13px">押入 '+sel.length+' 颗骰子'+(sel.some(d=>d.big)?' (含大骰×2)':'')+'</div>'+
+    '</div>');
+  await sleep(AI_PACE2);
+  closeCenter();
+}
+function myValIn(cz,pid){
+  let v=0;cz.dice.forEach(d=>{if(d.pid===pid)v+=d.big?2:1;});
+  return v;
+}
+function valAfter(cz,pid,add){
+  return myValIn(cz,pid)+add;
+}
+/* AI 核心评估: 把 k 点骰押进 n 号赌场的得分(单位:千美元) */
+function aiScore(p,dice,n){
+  const cz=state.casinos[n-1];
+  const cnt=dice.filter(d=>d.v===n).length;
+  const big=dice.some(d=>d.v===n&&d.big);
+  const add=cnt+(big?1:0);
+  if(cnt===0)return -99;
+  const mine=valAfter(cz,p.id,add);
+  // 排名模拟(含中立)
+  const vals={};
+  state.players.forEach(q=>{if(q.id!==p.id)vals[q.id]=myValIn(cz,q.id);});
+  if(state.players.length===2)vals.N=myValIn(cz,'N');
+  vals[p.id]=mine;
+  const arr=Object.entries(vals).map(([id,v])=>({pid:id,v}));
+  const max=Math.max(...arr.map(e=>e.v));
+  const tops=arr.filter(e=>e.v===max);
+  let prize=0;
+  if(tops.length===1&&tops[0].pid===String(p.id)) prize=cz.money[0];
+  else if(tops.length===1){
+    // 我是第二?
+    const rest=arr.filter(e=>e!==tops[0]);
+    const max2=Math.max(...rest.map(e=>e.v));
+    const tops2=rest.filter(e=>e.v===max2);
+    if(tops2.length===1&&tops2[0].pid===String(p.id))prize=cz.money[1];
+  }
+  let s=prize;
+  // 板块附加
+  if(cz.tile==='D2'&&tops.length===1&&tops[0].pid===String(p.id))s+=10;
+  if(cz.tile==='C1'&&!cz.tileState.claimed&&mine>=5)s+=70;
+  if(cz.tile==='D1')s+=countCasWithDice(p.id);
+  if(cz.tile==='C2'&&mine<=Math.min(...Object.values(vals)))s-=50;
+  if(cz.tile==='B2'||cz.tile==='A1'||cz.tile==='A2')s+=8;
+  s+=cnt*.5;
+  return s;
+}
+function countCasWithDice(pid){
+  return state.casinos.filter(cz=>cz.dice.some(d=>d.pid===pid&&!(cz.bar&&cz.bar.some(b=>b.uid===undefined&&false)))).length;
+}
+function bestRotateFace(p){
+  let best={n:1,score:-99};
+  for(let n=1;n<=6;n++){
+    const cz=state.casinos[n-1];
+    if(cz.closed)continue;
+    const vals={};
+    state.players.forEach(q=>{if(q.id!==p.id)vals[q.id]=myValIn(cz,q.id);});
+    if(state.players.length===2)vals.N=myValIn(cz,'N');
+    vals[p.id]=myValIn(cz,p.id)+1;
+    const arr=Object.entries(vals).map(([id,v])=>({pid:id,v}));
+    const max=Math.max(...arr.map(e=>e.v));
+    const tops=arr.filter(e=>e.v===max);
+    let prize=0;
+    if(tops.length===1&&tops[0].pid===String(p.id))prize=cz.money[0];
+    else{
+      const rest=arr.filter(e=>e!==tops[0]);
+      if(rest.length){const m2=Math.max(...rest.map(e=>e.v));
+        const t2=rest.filter(e=>e.v===m2);
+        if(t2.length===1&&t2[0].pid===String(p.id))prize=cz.money[1];}
+    }
+    const sc=prize+(cz.tile==='C1'&&!cz.tileState.claimed&&myValIn(cz,p.id)+1>=5?70:0);
+    if(sc>best.score)best={n,score:sc};
+  }
+  return best;
+}
+
+/* =====================================================================
+   板块效果
+   ===================================================================== */
+async function checkC1(cz){
+  if(cz.tile!=='C1'||cz.tileState.claimed)return;
+  // 真人玩家中第一个凑足5点的
+  for(const p of state.players){
+    if(myValIn(cz,p.id)>=5){cz.tileState.claimed=p.id;
+      log(NM(p)+' 达成【高五】! 夺得 $100,000 代币');sfx.cash();
+      await sleep(AI_PACE2);return;}
+  }
+}
+async function tileTriggers(p,cz){
+  const t=cz.tile; if(!t)return;
+  switch(t){
+    case 'A1': await tA1(p,cz);break;
+    case 'A2': await tA2(p,cz);break;
+    case 'B2': await tB2(p,cz);break;
+    case 'D1': await tD1(p,cz);break;
+    case 'D2': await tD2(p,cz);break;
+    case 'E1': await tE1(p,cz);break;
+    case 'E2': await tE2(p,cz);break;
+    // B1/C2 在结算时; C1 已检查; G 结算时
+  }
+  render();
+}
+/* --- A1 幸运拳 --- */
+async function tA1(p,cz){
+  log(NM(p)+' 触发【幸运拳】!');
+  let hidden;
+  if(p.ai){hidden=[1,2,3][Math.floor(Math.random()*3)];}
+  else{
+    hidden=await modal({title:'幸运拳',sub:'秘密选择藏起的代币数量(左手玩家会来猜)',
+      body:'藏得越多,奖金越高:<br>1个 → 2枚筹码 ｜ 2个 → $30,000 ｜ 3个 → $40,000',
+      btns:[{l:'藏 1 个',v:1},{l:'藏 2 个',v:2},{l:'藏 3 个',v:3}]});
+  }
+  const guesser=nextPlayerOf(p);
+  let guess;
+  if(guesser.ai){guess=Math.random()<.38?2:[1,3][Math.floor(Math.random()*2)];}
+  else{
+    guess=await modal({title:'幸运拳',sub:NM_RAW(p)+' 藏好了拳头…',
+      body:'猜猜 '+esc(p.name)+' 手里藏了几个代币?',
+      btns:[{l:'1 个',v:1},{l:'2 个',v:2},{l:'3 个',v:3}]});
+  }
+  if(guess===hidden){
+    log(NM(guesser)+' 猜中了('+hidden+'个)! '+NM(p)+' 一无所获');sfx.bad();
+  }else{
+    const reward=hidden===1?{chips:2}:hidden===2?{cash:30000}:{cash:40000};
+    grant(p,reward);
+    log(NM(guesser)+' 猜了'+guess+'个,猜错! '+NM(p)+' 赢得 '+(reward.chips?reward.chips+'枚筹码':K(reward.cash/1000)));
+    sfx.cash();
+  }
+  await sleep(AI_PACE);
+}
+function nextPlayerOf(p){
+  const n=state.players.length;
+  return state.players[(p.id+1)%n];
+}
+function grant(p,r){
+  if(r.chips)p.chips+=r.chips;
+  if(r.cash)p.cash+=r.cash;
+  render();
+}
+/* --- A2 累积奖池 --- */
+async function tA2(p,cz){
+  const ts=cz.tileState;
+  if(ts.jackpot===undefined)ts.jackpot=30;
+  log(NM(p)+' 触发【累积奖池】 当前奖池 '+K(ts.jackpot));
+  render();
+  await sleep(AI_PACE2);
+  let d1,d2;
+  if(p.ai){
+    d1=1+Math.floor(Math.random()*6);d2=1+Math.floor(Math.random()*6);
+    sfx.dice();
+    await showMiniDice('累积奖池 · 电脑掷黑色骰子',d1,d2,p);
+  }else{
+    [d1,d2]=await manualRollDice('累积奖池','掷出 7 或对子 → 拿走奖池 '+K(ts.jackpot)+' (当前奖池不满则滚存)');
+    log(NM(p)+' 亲手掷出 '+d1+'+'+d2);
+  }
+  const sum=d1+d2;
+  if(sum===7||d1===d2){
+    log('掷出 '+d1+'+'+d2+' — 命中! '+NM(p)+' 拿走奖池 '+K(ts.jackpot));sfx.cash();
+    p.cash+=ts.jackpot*1000;ts.jackpot=30;
+  }else{
+    if(ts.jackpot<80)ts.jackpot+=10;
+    log('掷出 '+d1+'+'+d2+' — 未中,奖池涨到 '+K(ts.jackpot));sfx.bad();
+  }
+  await sleep(AI_PACE);
+}
+/* --- B2 五五开 --- */
+async function tB2(p,cz){
+  log(NM(p)+' 触发【五五开】高低赌局!');
+  let step=0,prev=null; // prev = 上一次两骰合计(基准)
+  while(true){
+    const cur=B2_LADDER[step];
+    const nxt=B2_LADDER[step+1];
+    if(!nxt){ collectB2(p,cur);break; }
+    if(prev===null){
+      // 第一次掷骰: 定基准,不押注
+      let d1,d2;
+      if(p.ai){
+        d1=1+Math.floor(Math.random()*6);d2=1+Math.floor(Math.random()*6);
+        sfx.dice();
+        await showMiniDice('五五开 · 电脑第一次掷骰(定基准)',d1,d2,p,true);
+      }else{
+        [d1,d2]=await manualRollDice('五五开','第一次掷骰 · 定基准(之后的押大/押小/押相等都与这个合计比较)');
+      }
+      prev=d1+d2;
+      log('掷出 '+d1+'+'+d2+'='+prev+' — 作为基准');
+      render();await sleep(AI_PACE2);
+      continue;
+    }
+    let bet;
+    if(p.ai){ bet=Math.random()<.45?'大':(Math.random()<.9?'小':'相等'); if(step>=3&&Math.random()<.5)break; }
+    else{
+      bet=await modal({title:'五五开',sub:'当前奖金区: '+(step===0?'$0':fmtReward(cur))+' ｜ 押中前进到 '+fmtReward(nxt),
+        body:'上一次掷出合计 <b>'+prev+'</b>。押大=新合计更大 ｜ 押小=新合计更小 ｜ 押相等=新合计恰好等于'+prev,
+        btns:[{l:'押 大',v:'大'},{l:'押 小',v:'小'},{l:'押 相等',v:'相等'},{l:'见好就收(领'+(step===0?'$0':fmtReward(cur))+')',v:'stop'}]});
+      if(bet==='stop'){collectB2(p,cur);break;}
+    }
+    let d1,d2;
+    if(p.ai){
+      d1=1+Math.floor(Math.random()*6);d2=1+Math.floor(Math.random()*6);
+      sfx.dice();
+      await showMiniDice('五五开 · 电脑押了「'+bet+'」(基准 '+prev+')',d1,d2,p,true);
+    }else{
+      [d1,d2]=await manualRollDice('五五开 · 你押了「'+bet+'」','基准 '+prev+' — 押大=更大 / 押小=更小 / 押相等=恰好等于'+prev);
+    }
+    const sum=d1+d2;
+    const win=(bet==='大')?(sum>prev):(bet==='小')?(sum<prev):(sum===prev);
+    prev=sum;
+    if(win){
+      step++;
+      log('掷出 '+d1+'+'+d2+'='+sum+' — 押中! 奖金区: '+fmtReward(B2_LADDER[step]));sfx.cash();
+      if(step>=B2_LADDER.length-1){collectB2(p,B2_LADDER[step]);break;}
+      if(p.ai){
+        if(step>=3||Math.random()<.35){collectB2(p,B2_LADDER[step]);break;}
+      }else{
+        const go=await modal({title:'五五开',sub:'奖金区: '+fmtReward(B2_LADDER[step]),
+          body:'继续赌可能失去一切,也可能赢得更多。',
+          btns:[{l:'继续(下一区 '+fmtReward(B2_LADDER[step+1])+')',v:1},{l:'见好就收',v:0}]});
+        if(!go){collectB2(p,B2_LADDER[step]);break;}
+      }
+    }else{
+      log('掷出 '+d1+'+'+d2+'='+sum+' — 押错! 分文不收');sfx.bad();break;
+    }
+  }
+  await sleep(AI_PACE);
+}
+/* B2_LADDER 中的数值已是美元面值(30000=$30K), 直接显示, 不再×1000 */
+function fmtReward(r){return typeof r==='object'?r.chips+'枚筹码':'$'+r.toLocaleString('en-US');}
+function collectB2(p,r){grant(p,typeof r==='object'?r:{cash:r});
+  log(NM(p)+' 收下 '+fmtReward(r));sfx.cash();}
+/* --- D1 发薪日 --- */
+async function tD1(p,cz){
+  let cnt=0;
+  state.casinos.forEach(c=>{if(c.dice.some(d=>d.pid===p.id))cnt++;});
+  const amt=cnt*10;
+  log(NM(p)+' 触发【发薪日】 有骰子的赌场数×$10K = '+K(amt));
+  if(amt===10)grant(p,{chips:1});
+  else if(amt===20)grant(p,{chips:2});
+  else if(amt>0)grant(p,{cash:amt*1000});
+  if(amt>0)sfx.cash();
+  await showCenterMsg('<span style="color:'+p.color+'">●</span> '+esc(p.name)+' · 发薪日',
+    cnt+' 家赌场有你的骰子 × $10K = <b style="color:var(--gold);font-size:18px">'+K(amt)+'</b>');
+}
+/* --- D2 强势玩法 --- */
+async function tD2(p,cz){
+  const mine=myValIn(cz,p.id);
+  const vals=state.players.filter(q=>q.id!==p.id).map(q=>myValIn(cz,q.id));
+  if(state.players.length===2)vals.push(myValIn(cz,'N'));
+  if(vals.length&&mine<=Math.max(...vals)){
+    if(cz.tileState.owner!=null){
+      const holder=state.players[cz.tileState.owner];
+      holder.d2Token=false;
+      log('【强势玩法】'+NM(holder)+' 失去独领,代币归还');
+      cz.tileState.owner=null;
+    }
+    return;
+  }
+  // 独领 → 拿代币
+  cz.tileState.owner=p.id;p.d2Token=true;
+  log(NM(p)+' 在'+cz.name+'独领,夺得【强势玩法】代币(下回合可旋转骰子)');sfx.cash();
+  await sleep(AI_PACE2);
+}
+/* --- E1 禁止入内 --- */
+async function tE1(p,cz){
+  const ts=cz.tileState;
+  if(ts.track===undefined)ts.track=0;
+  log(NM(p)+' 触发【禁止入内】!');
+  // 选择禁令目标: 任意赌场(含自己所在的), 也可以不移动
+  let target=null;
+  const cands=state.casinos.filter(c=>!c.closed);
+  if(cands.length){
+    if(p.ai){
+      if(Math.random()<.9){
+        const scored=cands.map(c=>({c,s:c.money[0]-myValIn(c,p.id)*8+Math.random()*10})).sort((a,b)=>b.s-a.s);
+        target=scored[0].c;
+      } // 否则不动禁令
+    }else{
+      const btns=cands.map(c=>({l:c.n+'号·'+c.name+' (最高奖金 '+K(c.money[0])+')',v:c.n}));
+      btns.push({l:'不移动禁令',v:0,ghost:true});
+      const idx=await modal({title:'禁止入内',sub:'选择要关闭的赌场(不能放入骰子,已放入的保留) · 也可不动禁令',
+        body:'当前禁令: '+(state.casinos.find(c=>c.closed)?state.casinos.find(c=>c.closed).name:'无'),
+        btns});
+      if(idx)target=state.casinos[idx-1];
+    }
+  }
+  if(target){
+    state.casinos.forEach(c=>{if(c!==target)c.closed=false;});
+    target.closed=true;
+    log('[禁] '+target.name+' 被关闭!'+(cz.n===target.n?' (就是板块所在的赌场)':''));
+    await showCenterMsg('<span style="color:var(--bad)">■ 查 封</span> 禁止入内',
+      '<b style="color:var(--bad);font-size:17px">'+target.n+'号·'+esc(target.name)+'</b> 已被查封!',
+      AI_PACE2);
+  }else{
+    log('[禁] '+NM(p)+' 选择不移动禁令');
+    if(p.ai)await showCenterMsg('<span style="color:var(--bad)">■ 禁止入内</span>',esc(p.name)+' 保留原禁令不动',1000);
+  }
+  // 跑道前进(每激活一次)
+  const r=E1_TRACK[ts.track%E1_TRACK.length];
+  ts.track++;
+  if(r==='chip2'){grant(p,{chips:2});log('跑道奖励: 2枚筹码');}
+  else if(r>0){grant(p,{cash:r*1000});log('跑道奖励: '+K(r));}
+  else log('跑道奖励: $0');
+  sfx.cash();
+  render();
+  await sleep(AI_PACE);
+}
+/* --- E2 击倒? --- */
+async function tE2(p,cz){
+  log(NM(p)+' 触发【击倒?】!');
+  // 对手各放1颗进吧台(吧台<2 且有剩余骰)
+  for(const q of state.players){
+    if(q.id===p.id)continue;
+    const inBar=cz.bar.filter(b=>b.pid===q.id).length;
+    if(inBar>=2)continue;
+    if(q.diceLeft<=0)continue;
+    const useBig=q.diceLeft===1&&q.hasBiggy;
+    if(useBig)q.hasBiggy=false;
+    cz.bar.push({pid:q.id,big:useBig,v:1+Math.floor(Math.random()*6)});
+    q.diceLeft--;
+    log(NM(q)+' 被「击倒」,1颗骰子进入吧台(不计结算)');
+  }
+  // 取回自己的吧台骰
+  const mine=cz.bar.filter(b=>b.pid===p.id);
+  if(mine.length){
+    cz.bar=cz.bar.filter(b=>b.pid!==p.id);
+    p.diceLeft+=mine.length;
+    log(NM(p)+' 取回吧台中的 '+mine.length+' 颗骰子');
+  }
+  sfx.dice();
+  render();
+  await sleep(AI_PACE);
+}
+function NM_RAW(p){return esc(p.name);}
+function esc(s){return String(s).replace(/[<>&]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;'}[c]));}
+
+/* =====================================================================
+   结算
+   ===================================================================== */
+async function settleRound(){
+  state.phase='settle';
+  const report=[];
+  for(let n=1;n<=6;n++){
+    const cz=state.casinos[n-1];
+    if(!cz.money.length)continue;
+    setActiveCasino(n);
+    await sleep(500);
+    // 有效骰(排除吧台) — bar骰本就不在dice里
+    const entries=[];
+    state.players.forEach(p=>entries.push({pid:String(p.id),v:myValIn(cz,p.id)}));
+    if(state.players.length===2)entries.push({pid:'N',v:myValIn(cz,'N')});
+    // C2 霉运(去并列前计算,含0骰)
+    if(cz.tile==='C2'){
+      const min=Math.min(...state.players.map(p=>myValIn(cz,p.id)));
+      const victims=state.players.filter(p=>myValIn(cz,p.id)===min);
+      for(const v of victims){
+        payMoney(v,50);
+        log('[霉]【霉运】'+NM(v)+' 骰子最少,被罚 '+K(50));
+      }
+      sfx.bad();render();
+      await sleep(AI_PACE);
+    }
+    // B1 黄金时段
+    if(cz.tile==='B1'){
+      const r0=rankOf(entries);
+      if(r0.first&&r0.first!=='N'){
+        const leader=state.players[+r0.first];
+        log(NM(leader)+' 是当前赢家,触发【黄金时段】');
+        const d1=1+Math.floor(Math.random()*6),d2=1+Math.floor(Math.random()*6);
+        sfx.dice();
+        await showMiniDice('黄金时段 · 掷黑色骰子',d1,d2,leader);
+        // AI/玩家选择放0-2颗
+        const unsettled=state.casinos.filter(c=>c.n>=n&&!c.closed);
+        for(let i=0;i<2;i++){
+          let put=null;
+          if(leader.ai){
+            // 若放入能变成/巩固某赌场独领则放
+            const opts=unsettled.map(c=>{
+              const v2=myValIn(c,leader.id)+1;
+              const others=state.players.filter(q=>q.id!==leader.id).map(q=>myValIn(c,q.id)).concat(state.players.length===2?[myValIn(c,'N')]:[]);
+              const m=others.length?Math.max(...others):-1;
+              return {c,s:v2>m?(c.money[0]-(m>=v2-1?c.money[1]:0)):0};
+            }).sort((a,b)=>b.s-a.s);
+            if(opts[0].s>0)put=opts[0].c;
+          }else{
+            const btns=[{l:'不放',v:0}].concat(unsettled.map(c=>({l:c.n+'号·'+c.name,v:c.n})));
+            const pick=await modal({title:'黄金时段',sub:'黑色骰子 '+(i+1)+'/2 — 选择放入哪个赌场(算你的骰子)',
+              body:'黑色骰子放入后按所在赌场参与排名,但不触发该赌场板块。',
+              btns});
+            put=pick?state.casinos[pick-1]:null;
+          }
+          if(!put)break;
+          put.dice.push({pid:leader.id,big:false,black:true});
+          log(NM(leader)+' 放入1颗黑色骰到 '+put.name);
+          render();await sleep(AI_PACE2);
+        }
+      }
+    }
+    // 重新收集有效骰(黑色骰可能已加入) → 排名(并列反复剔除)
+    const entries2=[];
+    state.players.forEach(p=>entries2.push({pid:String(p.id),v:myValIn(cz,p.id)}));
+    if(state.players.length===2)entries2.push({pid:'N',v:myValIn(cz,'N')});
+    const r=rankOf(entries2);
+    const pay=(pid,card)=>{
+      if(!card)return null;
+      if(pid==='N'){log('荷官赢得 '+K(card)+',钞票收回');return null;}
+      const p=state.players[+pid];
+      p.cash+=card*1000;
+      state.roundTakes.push({pid:+pid,v:card});
+      log(NM(p)+' 在'+cz.name+'赢得 '+K(card));sfx.cash();
+      return p;
+    };
+    let w1=null,w2=null;
+    if(r.first!=null){cz._hiT=r.first;w1=pay(r.first,cz.money[0]);cz.money[0]=-1;}
+    if(r.second!=null){w2=pay(r.second,cz.money[1]);cz.money[1]=-1;}
+    if(r.first==null)log(cz.name+' 并局,无人获奖');
+    // G 黑箱
+    if(cz.tile==='G'&&w1){
+      await tGBlackBox(w1);
+    }
+    // C1 兑现代币
+    if(cz.tile==='C1'&&cz.tileState.claimed!=null){
+      const cp=state.players[cz.tileState.claimed];
+      cp.cash+=100000;
+      log('【高五】'+NM(cp)+' 兑现 $100,000 代币!');sfx.cash();
+    }
+    cz._r1=w1?w1.name:null;
+    cz._r2=w2?w2.name:null;
+    report.push({n,cz,w1,w2});
+    render();
+    await sleep(AI_PACE);
+  }
+  setActiveCasino(null);
+  // 每轮统计(测试用): 骰子守恒 = 已放置 + 吧台 = 8
+  if(!state._roundStats)state._roundStats=[];
+  const stat={};
+  state.players.forEach(p=>stat[p.id]={placed:0,bar:0});
+  state.casinos.forEach(cz=>{
+    cz.dice.forEach(d=>{if(stat[d.pid]&&!d.black)stat[d.pid].placed++;}); // 黑色骰不计入守恒
+    cz.bar.forEach(b=>{if(stat[b.pid])stat[b.pid].bar++;});
+  });
+  state._roundStats.push(stat);
+  await roundReport(report);
+}
+function rankOf(entries){
+  let pool=entries.map(e=>({...e}));
+  let first=null;
+  while(pool.length){
+    const max=Math.max(...pool.map(e=>e.v));
+    const tops=pool.filter(e=>e.v===max);
+    if(tops.length>1){pool=pool.filter(e=>e.v!==max);continue;}
+    first=tops[0].pid;pool=pool.filter(e=>e!==tops[0]);break;
+  }
+  let second=null;
+  while(pool.length){
+    const max=Math.max(...pool.map(e=>e.v));
+    const tops=pool.filter(e=>e.v===max);
+    if(tops.length>1){pool=pool.filter(e=>e.v!==max);continue;}
+    second=tops[0].pid;break;
+  }
+  return {first,second};
+}
+function payMoney(p,amtK){
+  let need=amtK*1000;
+  const fromCash=Math.min(p.cash,need);
+  p.cash-=fromCash;need-=fromCash;
+  while(need>0&&p.chips>0){p.chips--;need-=CHIP_VALUE;}
+  if(p.cash<0)p.cash=0;
+  return amtK*1000-need;
+}
+/* --- G 黑箱 --- */
+async function tGBlackBox(winner){
+  log('【黑箱】开启! '+NM(winner)+' 的左手玩家来分堆');
+  const splitter=nextPlayerOf(winner);
+  // 预设分堆 (六堆代币: 3×0, 2×2万, 1×6万)
+  const presets=[
+    {a:[60,0,0],b:[20,20,0]},
+    {a:[60,20,0],b:[0,0,0]},
+    {a:[60,0],b:[20,20,0,0]},
+    {a:[60,20],b:[0,0,0]},
+  ];
+  let pick;
+  if(splitter.ai){
+    // 最小化赢家所得
+    pick=presets[0];
+  }else{
+    pick=await modal({title:'黑箱 · 分堆',sub:'你是赢家('+esc(winner.name)+')左边的玩家,把6个代币分两堆',
+      body:'代币: 3×$0 ｜ 2×$20,000 ｜ 1×$60,000<br>赢家只能看到两堆的数量,看不到内容!',
+      btns:presets.map((pr,i)=>({l:'分法'+(i+1)+': ['+pr.a.join(',')+'] / ['+pr.b.join(',')+']',v:i}))});
+    pick=presets[pick];
+  }
+  const sum=a=>a.reduce((x,y)=>x+y,0);
+  let chosen;
+  if(winner.ai){
+    chosen=sum(pick.a)>=sum(pick.b)?'a':'b';
+    if(sum(pick.a)===sum(pick.b))chosen=Math.random()<.5?'a':'b';
+  }else{
+    const side=await modal({title:'黑箱 · 选堆',sub:'两堆代币已盖住',
+      body:'左堆 '+pick.a.length+' 枚 / 右堆 '+pick.b.length+' 枚 — 选一堆!',
+      btns:[{l:'选左堆('+pick.a.length+'枚)',v:'a'},{l:'选右堆('+pick.b.length+'枚)',v:'b'}]});
+    chosen=side;
+  }
+  const got=sum(pick[chosen])*1000;
+  if(got>0){winner.cash+=got;log(NM(winner)+' 打开黑箱赢得 '+K(got/1000)+'!');sfx.cash();}
+  else{log(NM(winner)+' 打开黑箱…全是空钞! 一无所获');sfx.bad();}
+  await sleep(AI_PACE);
+}
+
+/* ---------- 轮报告 & 终局 ---------- */
+async function roundReport(report){
+  if(!HAS_UI){await sleep(50);return;}
+  const rows=report.map(r=>{
+    const hi=r.cz.money[0]===-1?'—':K(r.cz.money[0]);
+    const lo=r.cz.money[1]===-1?'—':K(r.cz.money[1]);
+    return '<div class="settleRow"><span>'+r.n+'号·'+r.cz.name+'</span><span>'+
+      (r.w1?'<b>'+esc(r.w1.name)+'</b> '+hi:'无人')+' / '+
+      (r.w2?esc(r.w2.name)+' '+lo:'—')+'</span></div>';
+  }).join('');
+  const standings=[...state.players].sort((a,b)=>b.cash-a.cash)
+    .map((p,i)=>(i+1)+'. '+esc(p.name)+' '+K(p.cash/1000)).join(' ｜ ');
+  await modal({title:'第 '+state.round+' 轮结算',sub:'3轮制 · 第'+state.round+'轮结束',
+    body:'<div class="center">'+rows+'<hr style="border-color:rgba(255,255,255,.15);margin:10px 0">'+standings+'</div>',
+    btns:[{l:'继续',v:1}],noAuto:true});
+}
+async function showFinal(){
+  sfx.win();
+  const rank=[...state.players].map(p=>({p,total:p.cash+p.chips*CHIP_VALUE}))
+    .sort((a,b)=>b.total-a.total);
+  const podiumHtml=rank.map((r,i)=>'<div class="pod'+(i===0?' first':'')+'"><div class="rank">No.'+(i+1)+'</div><div class="pn">'+esc(r.p.name)+'</div><div class="pv">现金 '+K(r.p.cash/1000)+'<br>筹码×'+r.p.chips+'<br>合计 '+K(r.total/1000)+'</div></div>').join('');
+  log('<span class="hi">终局!</span> 冠军: '+NM(rank[0].p));
+  if(!HAS_UI){state._final=rank;return;}
+  await banner('终 局','冠军 '+rank[0].p.name);
+  await sleep(1600);
+  await modal({title:'赌 城 之 王',sub:'现金 + 筹码(每枚$10K) 总榜',
+    body:'<div class="podium">'+podiumHtml+'</div>',
+    btns:[{l:'再来一局',v:1,restart:true}],noAuto:true});
+}
+
+/* =====================================================================
+   UI 渲染
+   ===================================================================== */
+let UI={ready:false};
+function render(){
+  if(!HAS_UI||!state)return;
+  $('roundBadge').textContent='第 '+state.round+' / 3 轮';
+  renderCasinos();renderPlayers();
+}
+function renderCasinos(){
+  const g=$('casinoGrid');
+  if(g.children.length!==6){g.innerHTML='';for(let n=1;n<=6;n++){const d=document.createElement('div');d.className='casino';d.id='cz'+n;g.appendChild(d);}}
+  for(let n=1;n<=6;n++){
+    const cz=state.casinos[n-1],el=$('cz'+n);
+    const t=TILE_MAP[cz.tile];
+    let tsInfo='';
+    if(cz.tile==='A2')tsInfo='奖池: '+K(cz.tileState.jackpot||30);
+    if(cz.tile==='C1'&&cz.tileState.claimed!=null)tsInfo='代币: '+state.players[cz.tileState.claimed].name;
+    if(cz.tile==='D2'&&cz.tileState.owner!=null)tsInfo='代币: '+state.players[cz.tileState.owner].name;
+    if(cz.tile==='E1'&&cz.tileState.track)tsInfo='跑道第'+((cz.tileState.track%E1_TRACK.length)+1)+'格';
+    // 骰子分组
+    const groups={};
+    cz.dice.forEach(d=>{(groups[d.pid]=groups[d.pid]||[]).push(d);});
+    let gHtml='';
+    const order=state.players.map(p=>String(p.id)).concat(state.players.length===2?['N']:[]);
+    for(const pid of order){
+      const ds=groups[pid];if(!ds)continue;
+      let color,name;
+      if(pid==='N'){color='#9a94ad';name='荷官';}
+      else{color=state.players[+pid].color;name=state.players[+pid].name;}
+      const val=ds.reduce((a,d)=>a+(d.big?2:1),0);
+      gHtml+='<div class="pgroup"><span class="plabel"><span class="pdot" style="color:'+color+';background:'+color+'"></span>'+
+        esc(name)+'<span class="pval">('+val+')</span></span><div class="crow">'+
+        ds.map(d=>dieHTML(cz.n,d.big,d.black?'black':'').replace('die ','die ')).join('')+'</div></div>';
+    }
+    let barHtml='';
+    if(cz.bar.length){
+      barHtml='<div class="pgroup" style="opacity:.55"><span class="plabel">吧台(击倒)</span><div class="crow">'+
+        cz.bar.map(b=>dieHTML(b.v||1,b.big,'grey')).join('')+'</div></div>';
+    }
+    el.className='casino'+(cz.closed?' closed':'')+(state._active===n?' active':'');
+    el.innerHTML=
+      '<div class="cname"><span class="cnum">'+n+'</span><span class="ctitle">'+cz.name+'</span>'+
+      (t?'<span class="tileBadge" title="'+esc(t.desc)+'">'+t.id+' '+t.name+'</span>':'')+'</div>'+
+      '<div class="bills">'+
+        '<div class="bill'+(cz.money[0]===-1?' taken':'')+'">'+(cz.money[0]>=0?K(cz.money[0]):'—')+'</div>'+
+        '<div class="bill lo'+(cz.money[1]===-1?' taken':'')+'">'+(cz.money[1]>=0?K(cz.money[1]):'—')+'</div>'+
+      '</div>'+
+      '<div class="diceArea">'+gHtml+barHtml+'</div>'+
+      (tsInfo?'<div class="tileState">'+tsInfo+'</div>':'')+
+      (cz.closed?'<div class="closedTag">禁止入内</div>':'');
+  }
+}
+function renderPlayers(){
+  const el=$('playersPanel');
+  el.innerHTML=state.players.map(p=>{
+    const isTurn=state.players[state.turnPtr]&&state.players[state.turnPtr].id===p.id&&state.phase!=='settle';
+    return '<div class="prow'+(isTurn?' turn':'')+'">'+
+      '<span class="pdot" style="color:'+p.color+';background:'+p.color+'"></span>'+
+      '<span class="pname">'+esc(p.name)+(p.ai?' <span class="ptag">电脑</span>':'')+'</span>'+
+      '<span class="pchips">◉'+p.chips+'</span>'+
+      '<span class="pdice">骰'+p.diceLeft+'</span>'+
+      '<span class="pcash">'+K(p.cash/1000)+'</span></div>';
+  }).join('');
+}
+function renderArena(dice,p){
+  if(!HAS_UI)return;
+  const el=$('arena');
+  if(!dice||!dice.length){el.innerHTML='<span id="arenaHint">骰子竞技场</span>';return;}
+  el.innerHTML=dice.map(d=>dieHTML(d.v,d.big,d.big?'':'')).join('');
+}
+function showNums(nums,dice){
+  if(!HAS_UI)return;
+  const el=$('numBtns');
+  if(!nums||!nums.length){el.innerHTML='';return;}
+  el.innerHTML=nums.map(n=>{
+    const cnt=dice.filter(d=>d.v===n).length;
+    return '<button class="nbtn" id="nb'+n+'">'+n+'<span class="cnt">'+cnt+'</span></button>';
+  }).join('');
+}
+function enableRoll(on){if(HAS_UI)$('btnRoll').disabled=!on;}
+function enableChip(on){if(HAS_UI)$('btnChip').disabled=!on;}
+function setTurnInfo(a,b){if(HAS_UI){$('turnInfo').childNodes[0].textContent=a;$('turnSub').textContent=b||'';}}
+function setActiveCasino(n){state._active=n;render();}
+async function banner(main,sub){
+  if(!HAS_UI)return;
+  const b=$('banner');
+  b.innerHTML=esc(main)+(sub?'<small>'+esc(sub)+'</small>':'');
+  b.classList.add('show');sfx.win();
+  await sleep(2000);
+  b.classList.remove('show');
+  await sleep(300);
+}
+function toastMsg(msg){log('<span class="hi">'+esc(msg)+'</span>');}
+/* 暂停/继续: 小悬浮提示,不遮挡画面 */
+function togglePause(){
+  paused=!paused;
+  const bp=$('btnPause'),tip=$('pauseTip');
+  bp.textContent=paused?'继续':'暂停';
+  bp.style.color=paused?'var(--gold)':'';
+  tip.classList.toggle('hidden',!paused);
+  log(paused?'<span class="hi">[已暂停] 画面已冻结,可慢慢查看记录,点顶部提示或「继续」恢复</span>':'<span class="hi">[继续游戏]</span>');
+  sfx.click();
+}
+
+/* ---------- 通用弹窗 ---------- */
+let _modalRes=null;
+function modal(opt){
+  if(!HAS_UI){
+    // 无UI环境(测试): 自动选第一个按钮
+    return Promise.resolve(opt.btns&&opt.btns.length?opt.btns[0].v:1);
+  }
+  return new Promise(res=>{
+    _modalRes=res;
+    const ov=$('overlay');
+    ov.classList.remove('hidden');
+    ov.innerHTML='<div class="modal"><h2>'+opt.title+'</h2>'+
+      (opt.sub?'<div class="msub">'+opt.sub+'</div>':'')+
+      '<div class="mbody'+(opt.center?' center':'')+'">'+(opt.body||'')+'</div>'+
+      '<div class="mbtns">'+(opt.btns||[]).map((b,i)=>
+        '<button class="mbtn'+(i===0?' gold':'')+(b.ghost?' ghost':'')+'" data-i="'+i+'" '+(b.restart?'data-restart="1"':'')+'>'+b.l+'</button>').join('')+'</div></div>';
+    ov.querySelectorAll('.mbtn').forEach(btn=>{
+      btn.onclick=()=>{
+        sfx.click();
+        const b=opt.btns[+btn.dataset.i];
+        ov.classList.add('hidden');ov.innerHTML='';
+        const r=res;
+        if(b.restart){_modalRes=null;restartGame();return;}
+        r(b.v);
+      };
+    });
+  });
+}
+async function showMiniDice(title,d1,d2,p,keep){
+  if(!HAS_UI){await sleep(50);return;}
+  const ov=$('overlay');ov.classList.remove('hidden');
+  ov.innerHTML='<div class="modal"><h2>'+title+'</h2><div class="mbody center" style="font-size:20px">'+
+    '<span class="minidie">'+dieHTML(d1,false,'')+'</span> + <span class="minidie">'+dieHTML(d2,false,'')+'</span>'+
+    '<div style="margin-top:10px;color:var(--dim);font-size:14px">合计 '+(d1+d2)+(d1===d2?' (对子)':'')+'</div></div></div>';
+  await sleep(keep?AI_PACE:AI_PACE+300);
+  ov.classList.add('hidden');ov.innerHTML='';
+}
+/* 玩家手动掷骰: 屏幕中央两颗大骰,点击掷出,动画后确定 */
+function manualRollDice(title,sub){
+  if(!HAS_UI){
+    return _sleep(50).then(()=>[1+Math.floor(Math.random()*6),1+Math.floor(Math.random()*6)]);
+  }
+  return new Promise(res=>{
+    const ov=$('overlay');ov.classList.remove('hidden');
+    ov.innerHTML='<div class="modal"><h2>'+title+'</h2>'+
+      (sub?'<div class="msub">'+sub+'</div>':'')+
+      '<div class="mbody center"><div style="display:flex;gap:26px;justify-content:center;margin:6px 0 10px">'+
+      '<span class="minidie" id="mrD1" style="transform:scale(1.7)">'+dieHTML(1+Math.floor(Math.random()*6),false,'')+'</span>'+
+      '<span class="minidie" id="mrD2" style="transform:scale(1.9)">'+dieHTML(1+Math.floor(Math.random()*6),false,'')+'</span></div>'+
+      '<div id="mrSum" style="min-height:22px;color:var(--dim);font-size:15px"></div>'+
+      '<div class="mbtns" style="margin-top:14px">'+
+      '<button class="mbtn gold" id="mrRoll">掷 骰 !</button>'+
+      '<button class="mbtn gold" id="mrOk" style="display:none">确 定</button></div></div></div>';
+    let d1=0,d2=0,rolling=false;
+    $('mrRoll').onclick=()=>{
+      if(rolling)return;rolling=true;sfx.dice();
+      const t=setInterval(()=>{
+        $('mrD1').innerHTML=dieHTML(1+Math.floor(Math.random()*6),false,'');
+        $('mrD2').innerHTML=dieHTML(1+Math.floor(Math.random()*6),false,'');
+      },90);
+      setTimeout(()=>{
+        clearInterval(t);
+        d1=1+Math.floor(Math.random()*6);d2=1+Math.floor(Math.random()*6);
+        $('mrD1').innerHTML=dieHTML(d1,false,'');
+        $('mrD2').innerHTML=dieHTML(d2,false,'');
+        $('mrSum').innerHTML='掷出 <b style="color:var(--gold)">'+d1+' + '+d2+' = '+(d1+d2)+'</b>'+(d1===d2?' (对子!)':'');
+        $('mrRoll').style.display='none';
+        $('mrOk').style.display='';
+        rolling=false;
+      },850);
+    };
+    $('mrOk').onclick=()=>{sfx.click();ov.classList.add('hidden');ov.innerHTML='';res([d1,d2]);};
+  });
+}
+
+/* ---------- 规则弹窗 ---------- */
+function rulesHtml(){
+  return '<div style="font-size:13px;line-height:1.9">'+
+  '<h3 style="color:var(--gold);margin:6px 0">基本框架</h3>'+
+  '2-5人 · 3轮 · 每人8颗骰(7小+1大,大骰结算算2颗) · 开局2筹码,第2/3轮再+2<br>'+
+  '回合:掷全部剩余骰 → 选一个点数<b>全部</b>押进对应赌场 → 不满意可用1枚筹码收回全部(本轮弃权)'+
+  '<h3 style="color:var(--gold);margin:10px 0 4px">钞票与结算</h3>'+
+  '每轮抽6组钞票(每组2张,合计最高组进6号),结算时:并列第一全部出局(反复剔除),'+
+  '独领者拿大钞,<b>第二名拿小钞</b>。3轮后现金+筹码(每枚$10K)最高者胜。'+
+  '<h3 style="color:var(--gold);margin:10px 0 4px">2人局</h3>'+
+  '每轮荷官掷8颗中立骰入场搅局,它赢的钱作废。'+
+  '<h3 style="color:var(--gold);margin:10px 0 4px">豪华赌场(每轮随机6块)</h3>'+
+  '<table class="rule-tbl"><tr><th>板块</th><th>效果</th></tr>'+
+  TILES.map(t=>'<tr><td><b>'+t.id+' '+t.name+'</b></td><td>'+t.desc+'</td></tr>').join('')+'</table>'+
+  '<div style="color:var(--dim);font-size:12px">提示: B1黑色骰与C2罚金在轮末结算时处理;G黑箱由赢家左家分堆。</div></div>';
+}
+
+/* ---------- 启动/setup ---------- */
+let setupNp=3;
+let setupP=[];
+function initSetup(){
+  const npb=$('npBtns');
+  npb.innerHTML='';
+  for(let i=2;i<=5;i++){
+    const b=document.createElement('button');b.textContent=i;
+    if(i===setupNp)b.classList.add('on');
+    b.onclick=()=>{sfx.click();setupNp=i;initSetup();};
+    npb.appendChild(b);
+  }
+  const pc=$('pcfgs');pc.innerHTML='';
+  const defaults=['你','电脑甲','电脑乙','电脑丙','电脑丁'];
+  for(let i=0;i<setupNp;i++){
+    if(!setupP[i])setupP[i]={name:defaults[i],ai:i>0};
+    const d=document.createElement('div');d.className='pcfg';
+    d.innerHTML='<span class="pdot" style="color:'+PLAYER_COLORS[i]+';background:'+PLAYER_COLORS[i]+'"></span>'+
+      '<input value="'+esc(setupP[i].name)+'" maxlength="8">'+
+      '<div class="typeSw"><button class="'+(!setupP[i].ai?'on':'')+'" data-t="h">真人</button>'+
+      '<button class="'+(setupP[i].ai?'on':'')+'" data-t="a">电脑</button></div>';
+    d.querySelector('input').oninput=e=>{setupP[i].name=e.target.value;};
+    d.querySelectorAll('.typeSw button').forEach(b=>{
+      b.onclick=()=>{sfx.click();setupP[i].ai=b.dataset.t==='a';initSetup();};
+    });
+    pc.appendChild(d);
+  }
+}
+function beginGame(){
+  const cfg=[];
+  for(let i=0;i<setupNp;i++){
+    cfg.push({name:(setupP[i]&&setupP[i].name)||('玩家'+(i+1)),ai:setupP[i]?setupP[i].ai:i>0});
+  }
+  $('setup').classList.add('hidden');
+  $('hdr').classList.remove('hidden');
+  $('main').classList.remove('hidden');
+  $('actionBar').classList.remove('hidden');
+  $('log').innerHTML='';
+  startGameFromConfig(cfg);
+}
+function restartGame(){
+  if(!HAS_UI)return;
+  $('overlay').classList.add('hidden');$('overlay').innerHTML='';
+  $('setup').classList.remove('hidden');
+  $('hdr').classList.add('hidden');
+  $('main').classList.add('hidden');
+  $('actionBar').classList.add('hidden');
+  initSetup();
+}
+if(HAS_UI){
+  UI.ready=true;
+  initSetup();
+  $('btnStart').onclick=()=>{sfx.click();beginGame();};
+  $('btnRules').onclick=()=>{sfx.click();modal({title:'规则 · 拉斯维加斯豪华版',sub:'Las Vegas Royale (Alea 2019) — 无行动牌版',body:rulesHtml(),btns:[{l:'知道了',v:1}],center:true});};
+  $('btnSound').onclick=function(){soundOn=!soundOn;this.textContent='音效:'+(soundOn?'开':'关');};
+  $('btnPause').onclick=function(){togglePause();};
+  $('pauseTip').onclick=()=>{if(paused)togglePause();};
+  $('btnRestart').onclick=()=>{sfx.click();modal({title:'重新开始?',body:'当前对局将放弃。',btns:[{l:'重来',v:1,restart:true},{l:'继续对局',v:0,ghost:true}]});};
+}
+
+/* ---------------- 测试钩子 ---------------- */
+if(typeof window!=='undefined'){
+  window.__lvr={get state(){return state;},startGameFromConfig,rankOf,aiScore,
+    rollDice,legalNumbers,myValIn,doPlace,payChipSkip,settleRound,TILES};
+}
+if(typeof global!=='undefined'&&typeof window==='undefined'){
+  global.__lvr={get state(){return state;},startGameFromConfig,rankOf,aiScore,
+    rollDice,legalNumbers,myValIn,doPlace,payChipSkip,settleRound,TILES,buildDeck};
+}
+</script>
+</body>
+</html>
