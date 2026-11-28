@@ -3,299 +3,286 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>CutePig73 · 拉斯维加斯豪华版</title>
-<meta name="description" content="拉斯维加斯豪华版骰子游戏主页 — 大骰子、筹码、11 间赌场，3 轮决胜。">
+<title>CutePig73 · 游戏厅</title>
+<meta name="description" content="CutePig73 游戏厅 — 拉斯维加斯豪华版、双人国际象棋、小艾猪迷你游戏合集，三个网页小游戏即点即玩。">
 <style>
 :root{
-  --bg:#0b0618; --bg2:#160b2e; --ink:#f7f2ff; --muted:#a99cd0;
+  --bg:#0b0618; --ink:#f7f2ff; --muted:#a99cd0;
   --gold:#f5c542; --gold2:#ffe08a; --pink:#ff3d81; --cyan:#22e6ff; --purple:#7c4dff;
-  --card:rgba(29,18,54,.78); --line:rgba(255,255,255,.10);
+  --card:rgba(29,18,54,.82); --line:rgba(255,255,255,.10);
 }
 *{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth}
 body{
   font-family:"Segoe UI","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
-  background:var(--bg); color:var(--ink); line-height:1.6; overflow-x:hidden;
+  background:var(--bg);color:var(--ink);line-height:1.6;overflow-x:hidden;
 }
 a{color:inherit;text-decoration:none}
 button{font-family:inherit}
 
-/* ---------- animated background ---------- */
-.bg{position:fixed;inset:0;z-index:-2;overflow:hidden;background:
-  radial-gradient(1100px 620px at 50% -8%,#34176b 0%,#1a0d38 42%,var(--bg) 82%)}
-.bg::after{content:"";position:absolute;inset:0;opacity:.28;
+/* background */
+.bg{position:fixed;inset:0;z-index:-2;overflow:hidden;
+  background:radial-gradient(1100px 640px at 50% -10%,#34176b 0%,#1a0d38 44%,var(--bg) 82%)}
+.bg::after{content:"";position:absolute;inset:0;opacity:.26;
   background-image:linear-gradient(rgba(255,255,255,.045) 1px,transparent 1px),
                    linear-gradient(90deg,rgba(255,255,255,.045) 1px,transparent 1px);
-  background-size:52px 52px;mask-image:linear-gradient(to bottom,#000,transparent 78%)}
-.orb{position:absolute;border-radius:50%;filter:blur(90px);opacity:.42;animation:float 16s ease-in-out infinite alternate}
-.orb.a{width:520px;height:520px;background:#ff3d81;top:-140px;left:-120px}
-.orb.b{width:460px;height:460px;background:#22e6ff;top:140px;right:-140px;animation-delay:-6s}
-.orb.c{width:420px;height:420px;background:#7c4dff;bottom:-180px;left:36%;animation-delay:-11s}
+  background-size:52px 52px;mask-image:linear-gradient(#000,transparent 78%)}
+.orb{position:absolute;border-radius:50%;filter:blur(90px);opacity:.4;animation:float 16s ease-in-out infinite alternate}
+.orb.a{width:520px;height:520px;background:#ff3d81;top:-150px;left:-130px}
+.orb.b{width:460px;height:460px;background:#22e6ff;top:120px;right:-150px;animation-delay:-6s}
+.orb.c{width:420px;height:420px;background:#7c4dff;bottom:-180px;left:34%;animation-delay:-11s}
 @keyframes float{to{transform:translate3d(60px,50px,0) scale(1.12)}}
 @media(prefers-reduced-motion:reduce){.orb{animation:none}html{scroll-behavior:auto}}
 
-/* ---------- header ---------- */
+/* header */
 .site-header{position:sticky;top:0;z-index:50;backdrop-filter:blur(16px);
-  background:linear-gradient(180deg,rgba(11,6,24,.92),rgba(11,6,24,.55));
+  background:linear-gradient(180deg,rgba(11,6,24,.93),rgba(11,6,24,.55));
   border-bottom:1px solid rgba(245,197,66,.18)}
 .nav{max-width:1180px;margin:auto;padding:14px 24px;display:flex;align-items:center;gap:26px}
-.brand{display:flex;align-items:center;gap:11px;font-weight:800;letter-spacing:1.2px}
+.brand{display:flex;align-items:center;gap:11px;font-weight:800;letter-spacing:1px}
 .brand .mark{width:34px;height:34px;border-radius:9px;display:grid;place-items:center;font-size:19px;
-  background:linear-gradient(135deg,var(--gold),#ff9d3d);color:#1a1024;
-  box-shadow:0 0 18px rgba(245,197,66,.5)}
+  background:linear-gradient(135deg,var(--gold),#ff9d3d);color:#1a1024;box-shadow:0 0 18px rgba(245,197,66,.5)}
 .brand small{display:block;font-size:10px;letter-spacing:3px;color:var(--muted);font-weight:500}
 .nav-links{margin-left:auto;display:flex;gap:26px;font-size:14px;color:var(--muted)}
 .nav-links a:hover{color:var(--gold)}
-.nav-cta{padding:9px 18px;border-radius:999px;font-size:13px;font-weight:700;
-  background:linear-gradient(135deg,var(--gold),#ffae3d);color:#241203;
-  box-shadow:0 6px 22px rgba(245,197,66,.28);transition:.2s}
+.nav-cta{padding:9px 18px;border-radius:999px;font-size:13px;font-weight:800;color:#241203;
+  background:linear-gradient(135deg,var(--gold),#ffae3d);box-shadow:0 6px 22px rgba(245,197,66,.28);transition:.2s}
 .nav-cta:hover{transform:translateY(-2px);box-shadow:0 10px 28px rgba(245,197,66,.45)}
 @media(max-width:720px){.nav-links{display:none}}
 
-/* ---------- hero ---------- */
-.hero{max-width:1180px;margin:auto;padding:78px 24px 40px;display:grid;
-  grid-template-columns:1.05fr .95fr;gap:56px;align-items:center;min-height:78vh}
-@media(max-width:900px){.hero{grid-template-columns:1fr;gap:38px;padding-top:52px}}
+/* hero */
+.hero{max-width:1180px;margin:auto;padding:76px 24px 34px;display:grid;
+  grid-template-columns:1.05fr .95fr;gap:56px;align-items:center;min-height:76vh}
+@media(max-width:900px){.hero{grid-template-columns:1fr;gap:34px;padding-top:50px}}
 .badge{display:inline-flex;align-items:center;gap:8px;padding:7px 14px;border-radius:999px;
   font-size:12px;font-weight:700;letter-spacing:2px;color:var(--gold2);
   border:1px solid rgba(245,197,66,.4);background:rgba(245,197,66,.07)}
 .dot{width:7px;height:7px;border-radius:50%;background:#3ddc84;box-shadow:0 0 10px #3ddc84}
-.hero h1{font-size:clamp(42px,6.2vw,74px);line-height:1.1;margin:20px 0 18px;font-weight:900;letter-spacing:-1px}
+.hero h1{font-size:clamp(42px,6.2vw,72px);line-height:1.1;margin:20px 0 18px;font-weight:900;letter-spacing:-1px}
 .hero h1 .glow{background:linear-gradient(120deg,var(--gold2),#ffb648 55%,var(--pink));
-  -webkit-background-clip:text;background-clip:text;color:transparent;
-  text-shadow:0 0 42px rgba(245,197,66,.22)}
-.hero .lead{font-size:17px;color:var(--muted);max-width:520px;margin-bottom:30px}
+  -webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:0 0 42px rgba(245,197,66,.22)}
+.hero .lead{font-size:17px;color:var(--muted);max-width:540px;margin-bottom:30px}
 .actions{display:flex;flex-wrap:wrap;gap:14px;align-items:center}
 .btn-primary{position:relative;display:inline-flex;align-items:center;gap:12px;overflow:hidden;
-  padding:16px 34px;border-radius:14px;font-size:17px;font-weight:800;color:#241203;
+  padding:16px 32px;border-radius:14px;font-size:16px;font-weight:800;color:#241203;
   background:linear-gradient(135deg,#ffe08a,#f5c542 55%,#ff9d3d);
   box-shadow:0 12px 34px rgba(245,197,66,.32);transition:.22s}
 .btn-primary::after{content:"";position:absolute;top:0;left:-70%;width:45%;height:100%;
-  background:linear-gradient(90deg,transparent,rgba(255,255,255,.6),transparent);transform:skewX(-22deg);
-  transition:left .6s}
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.6),transparent);transform:skewX(-22deg);transition:left .6s}
 .btn-primary:hover{transform:translateY(-3px);box-shadow:0 18px 46px rgba(245,197,66,.5)}
 .btn-primary:hover::after{left:130%}
 .btn-ghost{padding:15px 26px;border-radius:14px;border:1px solid var(--line);
   background:rgba(255,255,255,.05);font-size:15px;transition:.2s}
 .btn-ghost:hover{background:rgba(255,255,255,.12);border-color:rgba(124,77,255,.6)}
-.entry-note{margin-top:16px;font-size:12px;color:var(--muted)}
-.entry-note code{color:var(--cyan);background:rgba(34,230,255,.08);padding:2px 7px;border-radius:5px}
 .stats{display:flex;flex-wrap:wrap;gap:30px;margin-top:42px;padding-top:26px;border-top:1px solid var(--line)}
 .stats b{display:block;font-size:26px;color:var(--gold2);line-height:1.2}
 .stats span{font-size:12px;color:var(--muted);letter-spacing:1px}
 
-/* ---------- visual card ---------- */
-.visual{position:relative;min-height:420px;display:grid;place-items:center}
-.visual::before{content:"";position:absolute;width:78%;height:78%;border-radius:50%;
+/* visual stack */
+.visual{position:relative;min-height:410px;display:grid;place-items:center}
+.visual::before{content:"";position:absolute;width:80%;height:80%;border-radius:50%;
   background:radial-gradient(circle,rgba(124,77,255,.42),transparent 68%);filter:blur(24px)}
-.mock{position:relative;width:min(100%,430px);padding:22px;border-radius:22px;
-  background:linear-gradient(160deg,rgba(37,23,72,.95),rgba(20,11,43,.92));
-  border:1px solid rgba(245,197,66,.34);box-shadow:0 30px 70px rgba(0,0,0,.55),0 0 50px rgba(124,77,255,.22);
-  transform:rotate(-2deg);animation:hover 7s ease-in-out infinite alternate}
-@keyframes hover{to{transform:rotate(1.5deg) translateY(-10px)}}
-.mock-top{display:flex;align-items:center;gap:8px;margin-bottom:18px}
-.mock-top i{width:9px;height:9px;border-radius:50%;background:var(--pink)}
-.mock-top i:nth-child(2){background:var(--gold)}
-.mock-top i:nth-child(3){background:#3ddc84}
-.mock-top span{margin-left:auto;font-size:11px;color:var(--muted);letter-spacing:2px}
-.mock-title{font-size:22px;font-weight:900;color:var(--gold2);margin-bottom:4px}
-.mock-sub{font-size:11px;color:var(--muted);letter-spacing:2px;margin-bottom:20px}
-.mock-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
-.mini-casino{padding:11px 8px;border-radius:10px;text-align:center;
-  background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.09);font-size:11px;color:var(--muted)}
-.mini-casino b{display:block;color:var(--cyan);font-size:15px;margin-bottom:3px}
-.dice-row{display:flex;justify-content:center;gap:10px;margin:22px 0 18px}
-.die{width:46px;height:46px;border-radius:10px;background:#fdfdf8;color:#1a1a2e;
-  display:grid;place-items:center;font-size:30px;line-height:1;
-  box-shadow:0 6px 14px rgba(0,0,0,.45),inset 0 -3px 0 rgba(0,0,0,.12)}
-.die.big{width:62px;height:62px;font-size:40px;outline:2px solid var(--gold);box-shadow:0 8px 22px rgba(245,197,66,.45)}
-.die.dark{background:#222;color:#ff5470;outline:2px solid #ff5470}
-.mock-foot{display:flex;align-items:center;justify-content:space-between;gap:12px}
-.chip{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;
-  font-size:11px;font-weight:900;color:#3a2200;border:3px dashed rgba(90,50,0,.45);
-  background:radial-gradient(circle at 35% 30%,#ffe08a,#e8a91d);box-shadow:0 0 18px rgba(245,197,66,.4)}
-.mock-foot button{background:linear-gradient(135deg,var(--pink),var(--purple));color:#fff;
-  padding:11px 18px;border-radius:999px;font-weight:800;font-size:13px}
-.float-tag{position:absolute;padding:9px 14px;border-radius:999px;font-size:11px;font-weight:800;
-  letter-spacing:1px;backdrop-filter:blur(8px)}
-.float-tag.t1{top:4%;right:-4%;color:#08131a;background:var(--cyan);box-shadow:0 0 22px rgba(34,230,255,.4)}
-.float-tag.t2{bottom:7%;left:-7%;color:#241203;background:var(--gold2);box-shadow:0 0 22px rgba(245,197,66,.4)}
+.stack{position:relative;width:min(100%,400px);height:330px}
+.stack-card{position:absolute;left:50%;width:330px;max-width:88%;padding:20px;border-radius:18px;
+  background:linear-gradient(160deg,rgba(37,23,72,.97),rgba(20,11,43,.94));
+  border:1px solid rgba(255,255,255,.16);box-shadow:0 24px 60px rgba(0,0,0,.5)}
+.stack-card:nth-child(1){top:8px;transform:translateX(-50%) rotate(-7deg) scale(.9);opacity:.7}
+.stack-card:nth-child(2){top:52px;transform:translateX(-50%) rotate(5deg) scale(.95);opacity:.85}
+.stack-card:nth-child(3){top:100px;transform:translateX(-50%) rotate(-2deg);border-color:rgba(245,197,66,.42);
+  box-shadow:0 30px 70px rgba(0,0,0,.6),0 0 46px rgba(124,77,255,.25);animation:hover 7s ease-in-out infinite alternate}
+@keyframes hover{to{transform:translateX(-50%) rotate(1.5deg) translateY(-10px)}}
+.stack-top{display:flex;align-items:center;gap:7px;margin-bottom:14px}
+.stack-top i{width:8px;height:8px;border-radius:50%;background:var(--pink)}
+.stack-top i:nth-child(2){background:var(--gold)}
+.stack-top i:nth-child(3){background:#3ddc84}
+.stack-top span{margin-left:auto;font-size:10px;color:var(--muted);letter-spacing:2px}
+.stack-title{font-size:21px;font-weight:900;color:var(--gold2);margin-bottom:4px}
+.stack-sub{font-size:11px;color:var(--muted);letter-spacing:2px;margin-bottom:18px}
+.mini-row{display:flex;align-items:center;justify-content:center;gap:10px;font-size:34px}
+.mini-row .die{width:52px;height:52px;border-radius:11px;background:#fdfdf8;color:#1a1a2e;
+  display:grid;place-items:center;font-size:30px;box-shadow:0 6px 14px rgba(0,0,0,.45)}
+.mini-row .die.big{width:66px;height:66px;font-size:40px;outline:2px solid var(--gold)}
 
-/* ---------- sections ---------- */
-.section{max-width:1180px;margin:auto;padding:70px 24px}
+/* sections */
+.section{max-width:1180px;margin:auto;padding:64px 24px}
 .eyebrow{font-size:12px;letter-spacing:4px;color:var(--gold);font-weight:800;margin-bottom:12px}
 .section h2{font-size:clamp(28px,4vw,42px);margin-bottom:12px;letter-spacing:-.5px}
-.section .intro{color:var(--muted);max-width:640px;margin-bottom:40px}
-.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
-@media(max-width:840px){.cards{grid-template-columns:1fr}}
-.card{padding:28px;border-radius:18px;background:var(--card);border:1px solid var(--line);
-  backdrop-filter:blur(10px);transition:.25s}
-.card:hover{transform:translateY(-6px);border-color:rgba(245,197,66,.42);box-shadow:0 18px 46px rgba(0,0,0,.35)}
-.card .ico{width:46px;height:46px;border-radius:13px;display:grid;place-items:center;font-size:23px;margin-bottom:18px;
-  background:rgba(124,77,255,.18);border:1px solid rgba(124,77,255,.4)}
-.card:nth-child(2) .ico{background:rgba(34,230,255,.12);border-color:rgba(34,230,255,.4)}
-.card:nth-child(3) .ico{background:rgba(245,197,66,.12);border-color:rgba(245,197,66,.4)}
-.card h3{font-size:19px;margin-bottom:9px}
-.card p{font-size:14px;color:var(--muted)}
-.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;counter-reset:s}
-@media(max-width:840px){.steps{grid-template-columns:1fr}}
-.step{position:relative;padding:26px 24px 24px;border-radius:16px;
-  background:linear-gradient(160deg,rgba(37,23,72,.65),rgba(20,11,43,.6));border:1px solid var(--line)}
-.step::before{counter-increment:s;content:counter(s,decimal-leading-zero);position:absolute;top:14px;right:18px;
-  font-size:38px;font-weight:900;color:rgba(245,197,66,.16)}
-.step h3{font-size:17px;margin-bottom:7px}
-.step p{font-size:14px;color:var(--muted)}
+.section .intro{color:var(--muted);max-width:650px;margin-bottom:36px}
 
-/* ---------- final entry ---------- */
-.entry-wrap{padding:20px 24px 90px}
-.entry{position:relative;overflow:hidden;max-width:1180px;margin:auto;padding:54px 40px;text-align:center;
+/* game grid */
+.games{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+@media(max-width:900px){.games{grid-template-columns:1fr}}
+.game-card{display:flex;flex-direction:column;overflow:hidden;border-radius:20px;background:var(--card);
+  border:1px solid var(--line);backdrop-filter:blur(10px);transition:.25s}
+.game-card:hover{transform:translateY(-7px);border-color:rgba(245,197,66,.45);box-shadow:0 20px 50px rgba(0,0,0,.4)}
+.thumb{position:relative;height:168px;display:grid;place-items:center;overflow:hidden}
+.thumb::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 40%,rgba(11,6,24,.5))}
+.thumb.vegas{background:radial-gradient(circle at 30% 25%,rgba(255,61,129,.55),transparent 55%),
+  linear-gradient(135deg,#4b1d6b,#1c0d3a)}
+.thumb.chess{background:repeating-conic-gradient(#d9cbb5 0% 25%,#4a6b52 0% 50%) 0 0/40px 40px;
+  box-shadow:inset 0 0 60px rgba(0,0,0,.6)}
+.thumb.arcade{background:linear-gradient(135deg,#ff6b6b,#feca57 35%,#48dbfb 68%,#ff9ff3)}
+.thumb .glyph{font-size:74px;line-height:1;filter:drop-shadow(0 10px 18px rgba(0,0,0,.45));position:relative;z-index:1}
+.thumb .badge-tag{position:absolute;top:14px;right:14px;z-index:2;padding:5px 11px;border-radius:999px;
+  font-size:11px;font-weight:800;letter-spacing:1px;background:var(--gold);color:#241203}
+.thumb .badge-tag.blue{background:var(--cyan);color:#07151c}
+.thumb .badge-tag.pink{background:var(--pink);color:#fff}
+.game-body{padding:22px;display:flex;flex-direction:column;flex:1}
+.game-body h3{font-size:20px;margin-bottom:7px}
+.game-body p{font-size:14px;color:var(--muted);flex:1;min-height:44px}
+.tags{display:flex;flex-wrap:wrap;gap:7px;margin:14px 0 18px}
+.tags span{font-size:11px;padding:4px 9px;border-radius:999px;color:var(--muted);
+  background:rgba(255,255,255,.06);border:1px solid var(--line)}
+.card-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:11px 16px;
+  border-radius:11px;text-align:center;font-size:14px;font-weight:800;
+  background:linear-gradient(135deg,var(--purple),var(--pink));color:#fff;transition:.2s}
+.card-btn:hover{filter:brightness(1.15);transform:translateY(-2px)}
+.game-card.missing .card-btn{background:rgba(255,255,255,.08);color:var(--muted);pointer-events:none}
+.game-card.missing .thumb{filter:grayscale(.5) brightness(.7)}
+
+/* about */
+.about-box{padding:30px;border-radius:20px;background:var(--card);border:1px solid var(--line)}
+.about-box h3{margin-bottom:10px;font-size:20px}
+.about-box p{color:var(--muted);font-size:14px;margin-bottom:12px}
+.about-box code{color:var(--cyan);background:rgba(34,230,255,.08);padding:2px 7px;border-radius:5px}
+
+/* final */
+.entry-wrap{padding:14px 24px 90px}
+.entry{position:relative;overflow:hidden;max-width:1180px;margin:auto;padding:48px 36px;text-align:center;
   border-radius:26px;border:1px solid rgba(245,197,66,.4);
   background:linear-gradient(135deg,rgba(80,30,120,.6),rgba(20,11,43,.9) 55%,rgba(120,25,80,.5));
   box-shadow:0 24px 70px rgba(0,0,0,.4)}
 .entry::before{content:"";position:absolute;inset:-60% 30% auto;height:260px;
   background:radial-gradient(circle,rgba(245,197,66,.28),transparent 70%)}
-.entry h2{font-size:clamp(30px,4.5vw,48px);margin-bottom:12px;position:relative}
-.entry p{color:var(--muted);margin-bottom:28px;position:relative}
-.entry .btn-primary{position:relative}
-.entry .alt{display:block;margin-top:18px;font-size:13px;color:var(--muted);position:relative}
-.entry .alt a{color:var(--cyan);text-decoration:underline;text-underline-offset:3px}
-
+.entry h2{font-size:clamp(28px,4vw,44px);margin-bottom:10px;position:relative}
+.entry p{color:var(--muted);margin-bottom:26px;position:relative}
+.entry-btns{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;position:relative}
+.entry-btns a{padding:12px 20px;border-radius:999px;font-size:14px;font-weight:800;
+  background:rgba(255,255,255,.09);border:1px solid var(--line);transition:.2s}
+.entry-btns a:hover{background:rgba(245,197,66,.18);border-color:rgba(245,197,66,.5)}
 footer{border-top:1px solid var(--line);padding:26px 24px;text-align:center;color:var(--muted);font-size:12px}
 </style>
 </head>
 <body>
-<div class="bg" aria-hidden="true">
-  <div class="orb a"></div><div class="orb b"></div><div class="orb c"></div>
-</div>
+<div class="bg" aria-hidden="true"><div class="orb a"></div><div class="orb b"></div><div class="orb c"></div></div>
 
 <header class="site-header">
   <nav class="nav">
-    <a class="brand" href="#top">
-      <span class="mark">⚄</span>
-      <span>CutePig73<small>LAS VEGAS ROYALE</small></span>
-    </a>
-    <div class="nav-links">
-      <a href="#top">首页</a>
-      <a href="#features">游戏特色</a>
-      <a href="#how">玩法</a>
-      <a href="#play">游戏入口</a>
-    </div>
-    <a class="nav-cta" href="LasVegasRoyaleParticleA.html" data-game-link>立即开玩 →</a>
+    <a class="brand" href="#top"><span class="mark">🎮</span><span>CutePig73<small>GAME ARCADE</small></span></a>
+    <div class="nav-links"><a href="#top">首页</a><a href="#games">游戏库</a><a href="#about">关于</a></div>
+    <a class="nav-cta" href="#games">全部游戏 →</a>
   </nav>
 </header>
 
 <main>
   <section class="hero" id="top">
     <div>
-      <div class="badge"><span class="dot"></span> READY TO PLAY · 现已开放</div>
-      <h1>摇骰子，<br><span class="glow">赢下整座赌城</span></h1>
-      <p class="lead">《拉斯维加斯 · 豪华版》—— 大骰子、筹码博弈与 11 间豪华赌场，三轮定胜负。现在就进场，看看谁能笑到最后。</p>
+      <div class="badge"><span class="dot"></span> 3 GAMES · 即点即玩</div>
+      <h1>欢迎来到<br><span class="glow">CutePig73 游戏厅</span></h1>
+      <p class="lead">这里收录了我做过的三个网页小游戏：骰子博弈、双人国际象棋，还有小艾猪的迷你游戏合集。挑一个，马上开局。</p>
       <div class="actions">
-        <a class="btn-primary" href="LasVegasRoyaleParticleA.html" data-game-link>进入游戏 <span aria-hidden="true">→</span></a>
-        <a class="btn-ghost" href="#features">了解玩法</a>
+        <a class="btn-primary" href="#games">浏览全部游戏 <span aria-hidden="true">↓</span></a>
+        <a class="btn-ghost" href="LasVegasRoyaleParticleA.html" data-game-link>直接玩拉斯维加斯</a>
       </div>
-      <p class="entry-note">游戏文件：<code id="game-file-name">LasVegasRoyaleParticleA.html</code>（与首页放在同一目录即可）</p>
       <div class="stats">
-        <div><b>11</b><span>豪华赌场</span></div>
-        <div><b>3</b><span>轮次决胜</span></div>
-        <div><b>7+1</b><span>小骰 + 大骰</span></div>
+        <div><b>3</b><span>款网页游戏</span></div>
+        <div><b>0</b><span>安装步骤</span></div>
         <div><b>∞</b><span>重开乐趣</span></div>
       </div>
     </div>
-
     <div class="visual" aria-hidden="true">
-      <div class="float-tag t1">11 CASINOS</div>
-      <div class="float-tag t2">3 ROUNDS</div>
-      <div class="mock">
-        <div class="mock-top"><i></i><i></i><i></i><span>LIVE TABLE</span></div>
-        <div class="mock-title">拉斯维加斯 · 豪华版</div>
-        <div class="mock-sub">LAS VEGAS ROYALE</div>
-        <div class="mock-grid">
-          <div class="mini-casino"><b>01</b>金骰赌场</div>
-          <div class="mini-casino"><b>02</b>霓虹大厅</div>
-          <div class="mini-casino"><b>03</b>皇家包厢</div>
-          <div class="mini-casino"><b>04</b>幸运轮盘</div>
-          <div class="mini-casino"><b>05</b>黑桃俱乐部</div>
-          <div class="mini-casino"><b>06</b>午夜金库</div>
+      <div class="stack">
+        <div class="stack-card"><div class="stack-top"><i></i><i></i><i></i><span>CHESS</span></div><div class="mini-row">♟ ♞ ♜</div></div>
+        <div class="stack-card"><div class="stack-top"><i></i><i></i><i></i><span>ARCADE</span></div><div class="mini-row">🎯 🧩 🕹️</div></div>
+        <div class="stack-card">
+          <div class="stack-top"><i></i><i></i><i></i><span>FEATURED</span></div>
+          <div class="stack-title">拉斯维加斯 · 豪华版</div>
+          <div class="stack-sub">LAS VEGAS ROYALE</div>
+          <div class="mini-row"><span class="die">⚂</span><span class="die big">⚄</span><span class="die">⚅</span></div>
         </div>
-        <div class="dice-row"><span class="die">⚂</span><span class="die big">⚄</span><span class="die dark">⚅</span></div>
-        <div class="mock-foot"><div class="chip">100</div><div class="chip" style="background:radial-gradient(circle at 35% 30%,#ff9ec5,#ff3d81);color:#3a0017">50</div><button>掷 骰 子</button></div>
       </div>
     </div>
   </section>
 
-  <section class="section" id="features">
-    <div class="eyebrow">WHY PLAY</div>
-    <h2>不只是掷骰子</h2>
-    <p class="intro">策略、运气与临场判断交织，每一轮都有新的变数。</p>
-    <div class="cards">
-      <article class="card">
-        <div class="ico">🎲</div>
-        <h3>大骰子决胜</h3>
-        <p>每人 7 颗小骰子加 1 颗决定胜负的大骰子，结算时大骰按 2 颗计算，一次翻盘随时可能。</p>
+  <section class="section" id="games">
+    <div class="eyebrow">GAME LIBRARY</div>
+    <h2>游戏库</h2>
+    <p class="intro">三款游戏，三种玩法。所有游戏都在同一目录下，点击对应按钮即可打开。</p>
+    <div class="games">
+
+      <article class="game-card" data-game-card>
+        <div class="thumb vegas"><span class="badge-tag">主打</span><span class="glyph">🎲</span></div>
+        <div class="game-body">
+          <h3>拉斯维加斯 · 豪华版</h3>
+          <p>大骰子、筹码与 11 间豪华赌场，三轮定胜负的骰子博弈。</p>
+          <div class="tags"><span>骰子</span><span>策略</span><span>多人</span></div>
+          <a class="card-btn" href="LasVegasRoyaleParticleA.html" data-game-link>进入游戏 →</a>
+        </div>
       </article>
-      <article class="card">
-        <div class="ico">✨</div>
-        <h3>11 间随机赌场</h3>
-        <p>每轮随机开启 6 间赌场，各自带有特殊效果；2 人局还有中立荷官骰加入搅局。</p>
+
+      <article class="game-card" data-game-card>
+        <div class="thumb chess"><span class="badge-tag blue">对弈</span><span class="glyph">♞</span></div>
+        <div class="game-body">
+          <h3>双人标准国际象棋</h3>
+          <p>同屏双人对战，完整走子规则、回合提示与重新开局。</p>
+          <div class="tags"><span>国际象棋</span><span>双人</span><span>同屏</span></div>
+          <a class="card-btn" href="2pchess.html" data-game-link>进入游戏 →</a>
+        </div>
       </article>
-      <article class="card">
-        <div class="ico">🏆</div>
-        <h3>筹码与排名</h3>
-        <p>抢钞票、付筹码、弃骰跳过回合；三轮结束按资产排名，第二名同样有奖。</p>
+
+      <article class="game-card" data-game-card>
+        <div class="thumb arcade"><span class="badge-tag pink">合集</span><span class="glyph">🕹️</span></div>
+        <div class="game-body">
+          <h3>小艾猪的迷你游戏</h3>
+          <p>徒手画圆、数之密码，还有刀拍 Pong，一次玩个够。</p>
+          <div class="tags"><span>画圆</span><span>解谜</span><span>Pong</span></div>
+          <a class="card-btn" href="gamecollection.html" data-game-link>进入游戏 →</a>
+        </div>
       </article>
+
     </div>
   </section>
 
-  <section class="section" id="how">
-    <div class="eyebrow">HOW TO PLAY</div>
-    <h2>三步开局</h2>
-    <p class="intro">从主页进入只需一秒，游戏规则会在游戏内完整展示。</p>
-    <div class="steps">
-      <div class="step"><h3>点击入口</h3><p>按下主页的「进入游戏」按钮，即可打开完整的游戏页面。</p></div>
-      <div class="step"><h3>设置对局</h3><p>选择玩家人数与配置，准备好后点「进场开赌」。</p></div>
-      <div class="step"><h3>掷骰决胜</h3><p>回合中掷骰、选择骰值，利用赌场效果与筹码拿下三轮胜利。</p></div>
+  <section class="section" id="about">
+    <div class="eyebrow">ABOUT</div>
+    <h2>关于这个小站</h2>
+    <div class="about-box">
+      <h3>一个纯粹的游戏收藏夹</h3>
+      <p>这里的三个页面都是完整的独立 HTML 游戏，不需要安装任何东西。首页只负责把它们串起来，点按即可进入。</p>
+      <p>如果你要继续添加游戏：把新的 HTML 文件和首页放在同一目录，然后在「游戏库」里新增一张卡片，把按钮链接指向 <code>新文件名.html</code> 即可。</p>
     </div>
   </section>
 
-  <section class="entry-wrap" id="play">
+  <section class="entry-wrap">
     <div class="entry">
-      <h2>准备好进场了吗？</h2>
-      <p>点击下方按钮，直接打开《拉斯维加斯 · 豪华版》完整游戏。</p>
-      <a class="btn-primary" href="LasVegasRoyaleParticleA.html" data-game-link>进入游戏 <span aria-hidden="true">→</span></a>
-      <span class="alt">按钮无效？直接打开：<a href="LasVegasRoyaleParticleA.html" data-game-link id="game-alt-link">LasVegasRoyaleParticleA.html</a></span>
+      <h2>选好游戏了吗？</h2>
+      <p>点一下就能进入，随时回来换一个。</p>
+      <div class="entry-btns">
+        <a href="LasVegasRoyaleParticleA.html" data-game-link>🎲 拉斯维加斯</a>
+        <a href="2pchess.html" data-game-link>♞ 国际象棋</a>
+        <a href="gamecollection.html" data-game-link>🕹️ 小艾猪合集</a>
+      </div>
     </div>
   </section>
 </main>
 
-<footer>CutePig73 · 28873 CutePig · 用一点运气，换一整晚的快乐</footer>
+<footer>CutePig73 · 28873 CutePig · 三个游戏，一份快乐</footer>
 
 <script>
-/* 自动探测游戏文件名：把实际文件名加入数组即可，首页所有入口会一起更新 */
-var GAME_FILES = [
-  "LasVegasRoyaleParticleA.html",
-  "game.html",
-  "LasVegasRoyale.html",
-  "vegas.html"
-];
+/* 检查游戏文件是否存在：若某个文件尚未上传，卡片会显示“文件待上传”而不是失效链接 */
 (function () {
   var links = document.querySelectorAll("[data-game-link]");
-  var label = document.getElementById("game-file-name");
-  var alt = document.getElementById("game-alt-link");
-  (async function () {
-    for (var i = 0; i < GAME_FILES.length; i++) {
-      var file = GAME_FILES[i];
-      try {
-        var res = await fetch(file, { method: "HEAD", cache: "no-store" });
-        if (res.ok) {
-          links.forEach(function (a) { a.href = file; });
-          if (label) label.textContent = file;
-          if (alt) alt.textContent = file;
-          return;
-        }
-      } catch (e) { /* 本地打开时 fetch 可能受限，保留默认链接 */ }
-    }
-  })();
+  links.forEach(function (link) {
+    var file = link.getAttribute("href");
+    fetch(file, { method: "HEAD", cache: "no-store" }).then(function (res) {
+      if (res.status === 404) {
+        var card = link.closest("[data-game-card]");
+        if (card) card.classList.add("missing");
+        link.textContent = "文件待上传";
+        link.removeAttribute("href");
+      }
+    }).catch(function () { /* 本地 file:// 打开时忽略，保留默认链接 */ });
+  });
 })();
 </script>
 </body>
