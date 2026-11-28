@@ -1,0 +1,1371 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>小艾猪的小游戏合集</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+        }
+        body {
+            color: #ffffff;
+            min-height: 100vh;
+        }
+        /* 默认主页深色 */
+        #home-page {
+            min-height:100vh;
+            background-color:#111111;
+            transition: background 0.6s ease;
+        }
+        /* 彩色模式激活类 */
+        #home-page.colorful-mode{
+            background: radial-gradient(1400px 800px at 20% 10%, #ff6b6b 0%, #feca57 20%, #48dbfb 45%, #ff9ff3 70%, #54a0ff 100%);
+        }
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 60px 20px;
+        }
+        header {
+            margin-bottom: 50px;
+            text-align: center;
+        }
+        h1 {
+            font-size: 44px;
+            font-weight: 700;
+            margin-bottom: 14px;
+            background: linear-gradient(120deg,#fff,#aaa);
+            -webkit-background-clip:text;
+            background-clip:text;
+            color:transparent;
+        }
+        #home-page.colorful-mode h1{
+            background: linear-gradient(120deg,#1a1a2e,#000);
+            -webkit-background-clip:text;
+            background-clip:text;
+            color:transparent;
+        }
+        .desc {
+            color: #aaa;
+            font-size: 19px;
+        }
+        #home-page.colorful-mode .desc{
+            color:#222;
+        }
+        .game-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+            gap: 26px;
+        }
+        .game-card {
+            background: #1b1b1b;
+            border-radius: 16px;
+            padding: 30px 26px;
+            cursor: pointer;
+            transition: all 0.24s ease;
+            border: 1px solid #2c2c2c;
+        }
+        .game-card:hover {
+            background: #262626;
+            transform: translateY(-6px);
+            border-color:#444;
+            box-shadow:0 8px 24px rgba(0,0,0,0.45);
+        }
+        /* 彩色模式卡片样式 */
+        #home-page.colorful-mode .game-card{
+            background:rgba(255,255,255,0.15);
+            border:2px solid rgba(255,255,255,0.45);
+            backdrop-filter:blur(8px);
+        }
+        #home-page.colorful-mode .game-card:hover{
+            background:rgba(255,255,255,0.25);
+            box-shadow: 0 0 22px #ffd700, 0 0 40px #ff60ad, 0 10px 30px rgba(0,0,0,0.2);
+            border-color:#ffffff;
+        }
+        .game-card h2 {
+            font-size: 23px;
+            margin-bottom: 10px;
+        }
+        #home-page.colorful-mode .game-card h2{
+            color:#111;
+        }
+        .game-card p {
+            color: #aaa;
+            font-size: 16px;
+            line-height:1.5;
+        }
+        #home-page.colorful-mode .game-card p{
+            color:#222;
+        }
+
+        .page {
+            display: none;
+        }
+        .page.active {
+            display: block;
+        }
+        .back-btn {
+            background: #222;
+            color: white;
+            border: none;
+            padding: 11px 20px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 16px;
+            margin-bottom: 32px;
+            transition:0.2s;
+        }
+        .back-btn:hover {
+            background: #363636;
+        }
+        #game-page {
+            background-color:#111;
+            min-height:100vh;
+            text-align: center;
+        }
+        #canvas-wrap {
+            position: relative;
+            display: inline-block;
+        }
+        #circleCanvas {
+            border: 1px solid #333;
+            border-radius: 12px;
+            background: #0a0a0a;
+        }
+        .tip-text {
+            margin: 18px 0;
+            font-size: 18px;
+            color: #ddd;
+        }
+
+        /* ========== 数之谜样式 ========== */
+        #shumi-page{
+            min-height:100vh;
+            background:radial-gradient(1200px 600px at 50% -10%,#232750 0%,#0d0f1f 60%);
+            background-color:#0d0f1f;
+            color:#e8e6df;
+            font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+            padding:24px 16px 40px
+        }
+        #shumi-page .app{
+            width:100%;
+            max-width:420px;
+            margin:0 auto;
+        }
+        #shumi-page header{
+            text-align:center;
+            margin-bottom:18px
+        }
+        #shumi-page h1{
+            font-size:34px;
+            letter-spacing:8px;
+            text-indent:8px;
+            font-weight:800;
+            background:linear-gradient(135deg,#f7d774,#e8b04b 55%,#f7d774);
+            -webkit-background-clip:text;
+            background-clip:text;
+            color:transparent
+        }
+        #shumi-page .sub{
+            color:#8f93b8;
+            font-size:13px;
+            margin-top:6px;
+            letter-spacing:2px
+        }
+        #shumi-page .link{
+            background:none;
+            border:none;
+            color:#7c81ad;
+            font-size:12px;
+            text-decoration:underline;
+            cursor:pointer;
+            margin-top:8px;
+            display:inline-block
+        }
+        #shumi-page .stats{
+            display:flex;
+            gap:10px;
+            margin-bottom:18px
+        }
+        #shumi-page .stat{
+            flex:1;
+            background:rgba(255,255,255,.045);
+            border:1px solid rgba(255,255,255,.07);
+            border-radius:14px;
+            padding:10px 0;
+            text-align:center
+        }
+        #shumi-page .stat b{
+            display:block;
+            font-size:22px;
+            color:#f5c542
+        }
+        #shumi-page .stat span{
+            font-size:11px;
+            color:#8f93b8
+        }
+        #shumi-page .slots{
+            display:flex;
+            gap:12px;
+            justify-content:center;
+            margin-bottom:14px
+        }
+        #shumi-page .slot{
+            width:62px;
+            height:74px;
+            border-radius:14px;
+            border:2px dashed rgba(255,255,255,.18);
+            display:flex;
+            align-items:center;
+            justify-content:center;
+            font-size:34px;
+            font-weight:700;
+            color:#f5c542;
+            background:rgba(255,255,255,.03);
+            transition:border .15s
+        }
+        #shumi-page .slot.filled{
+            border:2px solid rgba(245,197,66,.55);
+            background:rgba(245,197,66,.08);
+            animation:shumi-pop .18s
+        }
+        @keyframes shumi-pop{
+            0%{transform:scale(.85)}
+            70%{transform:scale(1.06)}
+            100%{transform:scale(1)}
+        }
+        #shumi-page #hints{
+            display:flex;
+            flex-wrap:wrap;
+            gap:6px;
+            justify-content:center;
+            margin-bottom:12px;
+            min-height:4px
+        }
+        #shumi-page .hint-tag{
+            background:rgba(90,167,255,.12);
+            border:1px solid rgba(90,167,255,.35);
+            color:#8fc0ff;
+            font-size:12px;
+            padding:4px 10px;
+            border-radius:99px
+        }
+        #shumi-page .history{
+            max-height:210px;
+            overflow-y:auto;
+            margin-bottom:10px;
+            display:flex;
+            flex-direction:column;
+            gap:6px
+        }
+        #shumi-page .hrow{
+            display:flex;
+            align-items:center;
+            justify-content:space-between;
+            background:rgba(255,255,255,.035);
+            border:1px solid rgba(255,255,255,.06);
+            border-radius:12px;
+            padding:8px 14px;
+            animation:shumi-fadein .25s
+        }
+        @keyframes shumi-fadein{
+            from{opacity:0;transform:translateY(-4px)}
+            to{opacity:1}
+        }
+        #shumi-page .hrow .digits{
+            display:flex;
+            gap:10px
+        }
+        #shumi-page .hrow .digits i{
+            font-style:normal;
+            font-size:18px;
+            font-weight:600;
+            color:#d8d6cf
+        }
+        #shumi-page .hrow .res{
+            font-weight:800;
+            font-size:16px
+        }
+        #shumi-page .hrow .res .a{color:#f5c542}
+        #shumi-page .hrow .res .b{color:#5aa7ff}
+        #shumi-page .legend{
+            text-align:center;
+            color:#6a6f99;
+            font-size:11px;
+            margin-bottom:14px
+        }
+        #shumi-page .keypad{
+            display:grid;
+            grid-template-columns:repeat(3,1fr);
+            gap:10px;
+            margin-bottom:14px
+        }
+        #shumi-page .key{
+            height:56px;
+            border-radius:14px;
+            background:rgba(255,255,255,.06);
+            border:1px solid rgba(255,255,255,.09);
+            display:flex;
+            align-items:center;
+            justify-content:center;
+            font-size:22px;
+            font-weight:600;
+            color:#e8e6df;
+            cursor:pointer;
+            user-select:none;
+            transition:transform .08s
+        }
+        #shumi-page .key:active{
+            transform:scale(.95);
+            background:rgba(255,255,255,.12)
+        }
+        #shumi-page .key.disabled{
+            opacity:.25;
+            pointer-events:none
+        }
+        #shumi-page .key.func{
+            background:rgba(255,255,255,.03);
+            color:#9aa0c8;
+            font-size:18px
+        }
+        #shumi-page .key.confirm{
+            background:linear-gradient(135deg,#e8b04b,#c98f2d);
+            color:#1a1502;
+            border:none;
+            font-weight:800
+        }
+        #shumi-page .actions{
+            display:flex;
+            gap:10px;
+            margin-bottom:16px
+        }
+        #shumi-page .btn{
+            flex:1;
+            padding:12px;
+            border-radius:14px;
+            border:1px solid rgba(255,255,255,.12);
+            background:rgba(255,255,255,.05);
+            color:#c9cde8;
+            font-size:14px;
+            cursor:pointer
+        }
+        #shumi-page .btn:disabled{
+            opacity:.35
+        }
+        #shumi-page .rules{
+            background:rgba(255,255,255,.04);
+            border:1px solid rgba(255,255,255,.08);
+            border-radius:14px;
+            padding:16px;
+            font-size:13px;
+            line-height:2;
+            color:#b8bbd6;
+            display:none;
+            margin-bottom:16px
+        }
+        #shumi-page .rules.show{
+            display:block
+        }
+        #shumi-page .rules b{color:#f5c542}
+        #shumi-page .rules .ex{color:#8fc0ff}
+        #shumi-page .overlay{
+            position:fixed;
+            inset:0;
+            background:rgba(8,9,20,.85);
+            backdrop-filter:blur(6px);
+            display:none;
+            align-items:center;
+            justify-content:center;
+            padding:20px;
+            z-index:100
+        }
+        #shumi-page .overlay.show{
+            display:flex
+        }
+        #shumi-page .card{
+            background:#171a30;
+            border:1px solid rgba(245,197,66,.3);
+            border-radius:20px;
+            padding:32px 28px;
+            text-align:center;
+            max-width:340px;
+            width:100%;
+            animation:shumi-pop .3s
+        }
+        #shumi-page .card h2{
+            font-size:22px;
+            color:#f5c542;
+            margin-bottom:6px
+        }
+        #shumi-page .card .pwd{
+            font-size:34px;
+            letter-spacing:10px;
+            text-indent:10px;
+            font-weight:800;
+            color:#fff;
+            margin:14px 0
+        }
+        #shumi-page .card p{
+            color:#8f93b8;
+            font-size:13px;
+            line-height:1.8
+        }
+        #shumi-page .card .record{
+            display:inline-block;
+            background:linear-gradient(135deg,#e8b04b,#c98f2d);
+            color:#1a1502;
+            font-size:12px;
+            font-weight:800;
+            padding:4px 12px;
+            border-radius:99px;
+            margin-top:10px
+        }
+        #shumi-page .card button{
+            margin-top:20px;
+            width:100%;
+            padding:14px;
+            border:none;
+            border-radius:14px;
+            background:linear-gradient(135deg,#e8b04b,#c98f2d);
+            color:#1a1502;
+            font-size:16px;
+            font-weight:800;
+            cursor:pointer
+        }
+
+        /* ========= lulucut弹窗全局模态框 ========= */
+        .global-modal-wrap{
+            position:fixed;
+            inset:0;
+            background:rgba(0,0,0,0.75);
+            z-index:9999;
+            display:none;
+            align-items:center;
+            justify-content:center;
+            padding:20px;
+        }
+        .global-modal-wrap.show{
+            display:flex;
+        }
+        .global-modal{
+            background:#222436;
+            border-radius:18px;
+            padding:32px 28px;
+            max-width:400px;
+            width:100%;
+            text-align:center;
+        }
+        .global-modal h3{
+            font-size:22px;
+            margin-bottom:24px;
+            color:#fff;
+        }
+        .modal-btn-group{
+            display:flex;
+            gap:14px;
+            justify-content:center;
+        }
+        .modal-btn{
+            padding:12px 24px;
+            border-radius:10px;
+            border:none;
+            font-size:17px;
+            cursor:pointer;
+        }
+        .modal-btn.yes{
+            background:#ff5566;
+            color:#fff;
+        }
+        .modal-btn.no{
+            background:#444760;
+            color:#fff;
+        }
+
+        /* ========= lulucut pong游戏页面 ========= */
+        #lulucut-page{
+            background:#0b0b14;
+            min-height:100vh;
+            color:#eee;
+            text-align:center;
+            padding-top:20px;
+        }
+        #lulucutCanvas{
+            border:2px solid #334;
+            background:#121220;
+        }
+        .lulu-info{
+            margin-bottom:12px;
+        }
+        .lulu-ctrl{
+            margin-top:10px;
+            color:#aaa;
+            font-size:14px;
+        }
+        #luluStartBtn{
+            margin:12px 0 16px;
+            padding:14px 36px;
+            font-size:20px;
+            background:#ff4455;
+            color:white;
+            border:none;
+            border-radius:10px;
+            cursor:pointer;
+        }
+        #luluStartBtn:hover{
+            background:#ff6070;
+        }
+        /* pong胜利弹窗 */
+        #pongWinModal{
+            position:fixed;
+            inset:0;
+            background:rgba(0,0,0,0.82);
+            z-index:999;
+            display:none;
+            align-items:center;
+            justify-content:center;
+        }
+        #pongWinModal.show{
+            display:flex;
+        }
+        .pong-win-card{
+            background:#1e2035;
+            padding:40px 30px;
+            border-radius:20px;
+            text-align:center;
+            max-width:420px;
+        }
+        .pong-win-card h2{
+            font-size:28px;
+            margin-bottom:26px;
+            color:#ffdd55;
+        }
+        .pong-win-btn-group{
+            display:flex;
+            gap:14px;
+            justify-content:center;
+        }
+        .pong-win-btn{
+            padding:12px 22px;
+            border-radius:10px;
+            border:none;
+            font-size:16px;
+            cursor:pointer;
+        }
+        .btn‑restart{
+            background:#ff5060;
+            color:white;
+        }
+        .btn‑home{
+            background:#3977ff;
+            color:white;
+        }
+    </style>
+</head>
+<body>
+    <!-- 全局弹窗层，监听lulucut触发 -->
+    <div id="modal1" class="global-modal-wrap">
+        <div class="global-modal">
+            <h3>你很喜欢斩卢吗😊？</h3>
+            <div class="modal-btn-group">
+                <button class="modal-btn yes" id="modalYes">还真是</button>
+                <button class="modal-btn no" id="modalNo">别搞了呀</button>
+            </div>
+        </div>
+    </div>
+    <div id="modal2" class="global-modal-wrap">
+        <div class="global-modal">
+            <h3>大家一起来斩斩卢吧！！！！</h3>
+            <div class="modal-btn-group">
+                <button class="modal-btn yes" id="enterLuluGame">lulucut!</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- PONG游戏胜利弹窗 -->
+    <div id="pongWinModal">
+        <div class="pong-win-card">
+            <h2 id="pongWinText"></h2>
+            <div class="pong-win-btn-group">
+                <button class="pong-win-btn btn‑restart" id="pongRestartBtn">重新对局</button>
+                <button class="pong-win-btn btn‑home" id="pongGoHomeBtn">返回主页</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 首页：游戏列表（已删除更多游戏卡片） -->
+    <div id="home-page" class="page active">
+        <div class="container">
+            <header>
+                <h1>小艾猪的迷你小游戏</h1>
+                <p class="desc">games and stuff by 善</p>
+            </header>
+            <div class="game-grid">
+                <div class="game-card" data-game="perfect-circle">
+                    <h2>练习徒手画圆！</h2>
+                    <p>几何巨佬请入</p>
+                </div>
+                <div class="game-card" data-game="shumi">
+                    <h2>数之密码</h2>
+                    <p>破解吧，数学家！</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 游戏页面：画个圆 -->
+    <div id="game-page" class="page">
+        <div class="container">
+            <button class="back-btn" onclick="goHome()">← 返回主页</button>
+            <h1>画个圆</h1>
+            <p class="tip-text">以白点为圆心，画一个圆。不要离圆心太近，不要反向绘制，不要画太久。</p>
+            <div id="canvas-wrap">
+                <canvas id="circleCanvas" width="600" height="600"></canvas>
+            </div>
+            <p class="tip-text" id="msgBox"></p>
+        </div>
+    </div>
+
+    <!-- 游戏页面：数之谜 -->
+    <div id="shumi-page" class="page">
+        <div class="container">
+            <button class="back-btn" onclick="goHome()">← 返回主页</button>
+            <div class="app">
+              <header>
+                <h1>数之谜</h1>
+                <p class="sub">破解隐藏的四位数字密码</p>
+                <button class="link" id="rulesBtn">玩法说明</button>
+              </header>
+              <div class="stats">
+                <div class="stat"><b id="attempts">0</b><span>已用步数</span></div>
+                <div class="stat"><b id="best">--</b><span>最佳纪录</span></div>
+              </div>
+              <div class="slots" id="slots"></div>
+              <div id="hints"></div>
+              <div class="history" id="history"></div>
+              <div class="legend">A = 数字对 · 位置也对　　B = 数字对 · 位置不对</div>
+              <div class="keypad" id="keypad"></div>
+              <div class="actions">
+                <button class="btn" id="newBtn">🔄 新一局</button>
+              </div>
+              <div class="rules" id="rulesPanel">
+                <b>玩法：</b>每局随机生成一个四位数字密码，四个数字（0‑9）互不相同。<br>
+                输入你的猜测，系统给出反馈：<b>A</b> 表示数字正确且位置正确的个数，<span class="ex">B</span> 表示数字正确但位置不对的个数。<br>
+                例如密码为 <b>1234</b>，你猜 <span class="ex">1352</span> → 得到 <b>1A2B</b>（1 在正确位置；3、5、2 中有 2 个数字存在于密码但位置不对）。<br>
+                当反馈为 <b>4A0B</b> 时谜题破解！用最少步数创造纪录吧。
+              </div>
+              <div class="overlay" id="winOverlay">
+                <div class="card">
+                  <h2>🎉 恭喜破解！</h2>
+                  <div class="pwd" id="winPwd"></div>
+                  <p id="winInfo"></p>
+                  <div class="record" id="winRecord">🏆 新纪录！</div>
+                  <button id="againBtn">再来一局</button>
+                </div>
+              </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 游戏页面：lulucut 刀拍Pong -->
+    <div id="lulucut-page" class="page">
+        <div class="container">
+            <button class="back-btn" onclick="goHome()">← 返回主页</button>
+            <div class="lulu-info">
+                <h2>⚔️刀拍Pong lulucut！</h2>
+                <div>AI(NPC)｜左:<span id="luluScoreL">0</span> &nbsp;&nbsp;玩家｜右:<span id="luluScoreR">0</span></div>
+                <div style="margin-top:4px;font-size:13px;color:#bbb;">先拿到5分获胜！</div>
+            </div>
+            <button id="luluStartBtn">开始游戏</button>
+            <br>
+            <canvas id="lulucutCanvas" width="800" height="520"></canvas>
+            <div class="lulu-ctrl">玩家(右侧刀)：↑上方向键 / ↓下方向键</div>
+        </div>
+    </div>
+
+<script>
+// ========== 页面路由系统 ==========
+const homePage = document.getElementById('home-page');
+const gamePage = document.getElementById('game-page');
+const shumiPage = document.getElementById('shumi-page');
+const luluPage = document.getElementById('lulucut-page');
+const pongWinModal = document.getElementById("pongWinModal");
+const pongWinText = document.getElementById("pongWinText");
+
+function goHome() {
+    homePage.classList.add('active');
+    gamePage.classList.remove('active');
+    shumiPage.classList.remove('active');
+    luluPage.classList.remove('active');
+    pongWinModal.classList.remove("show");
+}
+
+document.querySelectorAll('.game-card').forEach(card=>{
+    card.onclick = ()=>{
+        const gameId = card.dataset.game;
+        if(gameId === "perfect-circle"){
+            startPerfectCircle();
+            homePage.classList.remove('active');
+            gamePage.classList.add('active');
+        }else if(gameId === "shumi"){
+            startShumiGame();
+            homePage.classList.remove('active');
+            shumiPage.classList.add('active');
+        }
+    }
+})
+
+// ========== 画个圆游戏逻辑 ==========
+const canvas = document.getElementById('circleCanvas');
+const ctx = canvas.getContext('2d');
+const msgBox = document.getElementById('msgBox');
+const centerX = canvas.width / 2;
+const centerY = canvas.height / 2;
+const MIN_RADIUS = 70;
+const MAX_DRAW_TIME = 4000;
+const SCORE_SCALE = 197;
+let drawing = false;
+let points = [];
+let startTime = 0;
+let baseRadius = 0;
+function resetGame() {
+    drawing = false;
+    points = [];
+    startTime = 0;
+    baseRadius = 0;
+    msgBox.innerText = "";
+    drawBackground();
+}
+function drawBackground() {
+    ctx.fillStyle = "#0a0a0a";
+    ctx.fillRect(0,0,canvas.width,canvas.height);
+    ctx.beginPath();
+    ctx.arc(centerX, centerY, 6, 0, Math.PI*2);
+    ctx.fillStyle="#ffffff";
+    ctx.fill();
+}
+function getColor(currentR, baseR) {
+    const diff = Math.abs(currentR - baseR);
+    if(diff < 12){
+        return "#39ff5b";
+    }else if(diff < 35){
+        return "#ffdd33";
+    }else{
+        return "#ff4444";
+    }
+}
+function redrawStroke() {
+    drawBackground();
+    if(points.length < 2) return;
+    for(let i = 1; i < points.length; i++){
+        const p0 = points[i-1];
+        const p1 = points[i];
+        const r1 = Math.hypot(p1.x-centerX, p1.y-centerY);
+        ctx.beginPath();
+        ctx.strokeStyle = getColor(r1, baseRadius);
+        ctx.lineWidth = 3;
+        ctx.moveTo(p0.x, p0.y);
+        ctx.lineTo(p1.x, p1.y);
+        ctx.stroke();
+    }
+}
+function drawCenterText(text, color="#ffffff", fontSize=60){
+    ctx.save();
+    ctx.font = `bold ${fontSize}px system-ui`;
+    ctx.fillStyle = color;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.shadowColor = "#000";
+    ctx.shadowBlur = 12;
+    ctx.fillText(text, canvas.width/2, canvas.height/2);
+    ctx.restore();
+}
+function startPerfectCircle(){
+    resetGame();
+}
+function getPos(e){
+    const rect = canvas.getBoundingClientRect();
+    const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+    const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+    return {
+        x: clientX - rect.left,
+        y: clientY - rect.top
+    }
+}
+canvas.onmousedown = canvas.ontouchstart = (e)=>{
+    e.preventDefault();
+    const pos = getPos(e);
+    drawing = true;
+    points = [pos];
+    startTime = Date.now();
+    baseRadius = Math.hypot(pos.x-centerX, pos.y-centerY);
+}
+canvas.onmousemove = canvas.ontouchmove = (e)=>{
+    if(!drawing) return;
+    e.preventDefault();
+    const now = Date.now();
+    if(now - startTime > MAX_DRAW_TIME){
+        drawing = false;
+        redrawStroke();
+        drawCenterText("太慢了！！", "#ff3838", 72);
+        msgBox.innerText = "❌ 绘制超时，请重试";
+        return;
+    }
+    const pos = getPos(e);
+    points.push(pos);
+    redrawStroke();
+}
+canvas.onmouseup = canvas.ontouchend = ()=>{
+    if(!drawing) return;
+    drawing = false;
+    const endTime = Date.now();
+    const costTime = endTime - startTime;
+    if(costTime > MAX_DRAW_TIME){
+        redrawStroke();
+        drawCenterText("太慢了！！", "#ff3838",72);
+        msgBox.innerText = "❌ 绘制超时，请重试";
+        return;
+    }
+    const cut = Math.floor(points.length * 0.05);
+    const usablePoints = points.slice(cut, points.length - cut);
+    if(usablePoints.length < 20){
+        redrawStroke();
+        drawCenterText("画太短！", "#ffaa22",64);
+        msgBox.innerText = "❌ 需要完整绕一圈";
+        return;
+    }
+    const radii = usablePoints.map(p=> Math.hypot(p.x-centerX, p.y-centerY));
+    const avgRadius = radii.reduce((a,b)=>a+b,0) / radii.length;
+    if(avgRadius < MIN_RADIUS){
+        redrawStroke();
+        drawCenterText("太小了！", "#ffaa22", 64);
+        msgBox.innerText = "❌ 离中心点太近！画大一点";
+        return;
+    }
+    let angleList = usablePoints.map(p=> Math.atan2(p.y-centerY, p.x-centerX));
+    let totalAngleTurn = 0;
+    for(let i=1; i<angleList.length; i++){
+        let delta = angleList[i] - angleList[i-1];
+        if(delta > Math.PI) delta -= Math.PI*2;
+        if(delta < -Math.PI) delta += Math.PI*2;
+        totalAngleTurn += delta;
+    }
+    if(Math.abs(totalAngleTurn) < Math.PI*1.4){
+        redrawStroke();
+        drawCenterText("不要反向！", "#ffaa22",64);
+        msgBox.innerText = "❌ 保持同一个方向完整绕一圈";
+        return;
+    }
+    let sumSq = 0;
+    for(const r of radii){
+        sumSq += (r - avgRadius) ** 2;
+    }
+    const rms = Math.sqrt(sumSq / radii.length);
+    const normalizedRms = rms / avgRadius;
+    let score = Math.max(0, 100 - normalizedRms * SCORE_SCALE);
+    score = Math.min(score, 100);
+    redrawStroke();
+    drawCenterText(`你的得分：${score.toFixed(1)}`, "#48ff70", 70);
+    msgBox.innerText = "✅ 画圆完成！";
+}
+resetGame();
+
+// ========== 数之谜游戏 ==========
+function startShumiGame(){
+(function () {
+  var secret, guess, history, attempts, won;
+  var best = parseInt(localStorage.getItem('shumi_best'), 10) || null;
+  var $ = function (id) { return document.getElementById(id); };
+  var slotsEl = $('slots'), keypadEl = $('keypad'), historyEl = $('history'),
+      hintsEl = $('hints'), attemptsEl = $('attempts'), bestEl = $('best');
+
+  function genSecret() {
+    var d = '0123456789'.split('');
+    for (var i = d.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = d[i]; d[i] = d[j]; d[j] = t;
+    }
+    return d.slice(0, 4);
+  }
+  function newGame() {
+    secret = genSecret();
+    guess = []; history = [];
+    attempts = 0; won = false;
+    $('winOverlay').classList.remove('show');
+    render();
+  }
+  function buildKeypad() {
+      keypadEl.innerHTML="";
+    var keys = ['1','2','3','4','5','6','7','8','9','back','0','submit'];
+    keys.forEach(function (k) {
+      var el = document.createElement('div');
+      var label = k === 'back' ? '⌫' : (k === 'submit' ? '猜' : k);
+      el.className = 'key' + (k === 'back' ? ' func' : '') + (k === 'submit' ? ' confirm' : '');
+      el.textContent = label;
+      el.dataset.k = k;
+      el.addEventListener('click', function () { onKey(k); });
+      keypadEl.appendChild(el);
+    });
+  }
+  function onKey(k) {
+    if (won) return;
+    if (k === 'back') { guess.pop(); render(); }
+    else if (k === 'submit') { submit(); }
+    else press(k);
+  }
+  function press(d) {
+    if (guess.length >= 4 || guess.indexOf(d) > -1) return;
+    guess.push(d);
+    render();
+  }
+  function submit() {
+    if (guess.length < 4) return;
+    var a = 0, b = 0;
+    guess.forEach(function (d, i) {
+      if (d === secret[i]) a++;
+      else if (secret.indexOf(d) > -1) b++;
+    });
+    attempts++;
+    history.unshift({ guess: guess.slice(), a: a, b: b });
+    guess = [];
+    if (a === 4) won = true;
+    render();
+    if (won) showWin();
+  }
+  function showWin() {
+    var isRecord = false;
+    if (!best || attempts < best) {
+      best = attempts;
+      localStorage.setItem('shumi_best', String(best));
+      isRecord = true;
+    }
+    $('winPwd').textContent = secret.join('');
+    $('winInfo').textContent = '共用 ' + attempts + ' 步破解';
+    $('winRecord').style.display = isRecord ? 'inline-block' : 'none';
+    $('winOverlay').classList.add('show');
+    render();
+  }
+  function render() {
+    slotsEl.innerHTML = '';
+    for (var i = 0; i < 4; i++) {
+      var s = document.createElement('div');
+      s.className = 'slot' + (guess[i] ? ' filled' : '');
+      s.textContent = guess[i] || '';
+      slotsEl.appendChild(s);
+    }
+    hintsEl.innerHTML = '';
+    historyEl.innerHTML = '';
+    history.forEach(function (h) {
+      var row = document.createElement('div');
+      row.className = 'hrow';
+      var ds = document.createElement('div');
+      ds.className = 'digits';
+      h.guess.forEach(function (d) {
+        var i2 = document.createElement('i');
+        i2.textContent = d;
+        ds.appendChild(i2);
+      });
+      var res = document.createElement('div');
+      res.className = 'res';
+      res.innerHTML = '<span class="a">' + h.a + 'A</span><span class="b">' + h.b + 'B</span>';
+      row.appendChild(ds);
+      row.appendChild(res);
+      historyEl.appendChild(row);
+    });
+    attemptsEl.textContent = attempts;
+    bestEl.textContent = best || '--';
+    var kids = keypadEl.children;
+    for (var n = 0; n < kids.length; n++) {
+      var k = kids[n].dataset.k;
+      if (k === 'back') kids[n].classList.toggle('disabled', guess.length === 0);
+      else if (k === 'submit') kids[n].classList.toggle('disabled', guess.length < 4);
+      else kids[n].classList.toggle('disabled', guess.indexOf(k) > -1 || guess.length >= 4);
+    }
+  }
+  $('newBtn').addEventListener('click', newGame);
+  $('againBtn').addEventListener('click', newGame);
+  $('rulesBtn').addEventListener('click', function () {
+    $('rulesPanel').classList.toggle('show');
+  });
+  document.addEventListener('keydown', function (e) {
+    if (won) return;
+    if (e.key >= '0' && e.key <= '9') press(e.key);
+    else if (e.key === 'Backspace') { guess.pop(); render(); }
+    else if (e.key === 'Enter') submit();
+  });
+  buildKeypad();
+  newGame();
+})();
+}
+
+// ========== 全局键盘监听：两个密码 lulucut / colorful / colourful ==========
+let keyBuffer = "";
+const triggerLulu = "lulucut";
+const triggerColor1 = "colorful";
+const triggerColor2 = "colourful";
+const modal1 = document.getElementById("modal1");
+const modal2 = document.getElementById("modal2");
+
+document.addEventListener('keydown',(ev)=>{
+    let ch = ev.key.toLowerCase();
+    if(ch.length === 1){
+        keyBuffer += ch;
+        if(keyBuffer.length > Math.max(triggerLulu.length, triggerColor1.length, triggerColor2.length)){
+            keyBuffer = keyBuffer.slice(-10);
+        }
+        // lulucut触发
+        if(keyBuffer.includes(triggerLulu)){
+            modal1.classList.add("show");
+            keyBuffer = "";
+        }
+        // colorful / colourful 切换主页彩色模式
+        if(keyBuffer.includes(triggerColor1) || keyBuffer.includes(triggerColor2)){
+            homePage.classList.toggle("colorful-mode");
+            keyBuffer = "";
+        }
+    }
+})
+//弹窗按钮事件
+document.getElementById("modalNo").onclick = ()=>{
+    modal1.classList.remove("show");
+}
+document.getElementById("modalYes").onclick = ()=>{
+    modal1.classList.remove("show");
+    modal2.classList.add("show");
+}
+document.getElementById("enterLuluGame").onclick = ()=>{
+    modal2.classList.remove("show");
+    //切到pong页面，启动游戏
+    homePage.classList.remove('active');
+    luluPage.classList.add('active');
+    startLuluPong();
+}
+document.getElementById("pongRestartBtn").onclick = function(){
+    pongWinModal.classList.remove("show");
+    restartGame();
+}
+document.getElementById("pongGoHomeBtn").onclick = function(){
+    goHome();
+}
+
+// ========== lulucut Pong游戏【AI改为3‑7次防守触发失误】 ==========
+let luluCanvas, luluCtx;
+let luluScoreLEl, luluScoreREl, luluStartBtn;
+const PADDLE_W = 22;
+const PADDLE_H = 110;
+const BALL_R = 28;
+const WIN_SCORE = 5;
+const AI_SPEED = 3.0;
+const AI_BASE_ERROR = 28;
+const AI_SPEED_ERROR_FACTOR = 12;
+const MAX_BALL_SPEED = 9.2;
+const READY_WAIT_FRAME = 90;
+const BALL_SPEED_INCREASE = 1.04;
+
+let leftPaddle, rightPaddle;
+let ball;
+let scoreL, scoreR, gameOver, gameStarted, readyCountdown, aiTargetOffset;
+let winnerText;
+const keys = {};
+let popTexts = [];
+
+let aiSuccessDefendCount = 0;
+let aiForceMissNext = false;
+let aiForceMissStreak = 0;
+
+function startLuluPong(){
+    luluCanvas = document.getElementById("lulucutCanvas");
+    luluCtx = luluCanvas.getContext("2d");
+    luluScoreLEl = document.getElementById("luluScoreL");
+    luluScoreREl = document.getElementById("luluScoreR");
+    luluStartBtn = document.getElementById("luluStartBtn");
+
+    leftPaddle = { x:28, y:luluCanvas.height/2-PADDLE_H/2, w:PADDLE_W, h:PADDLE_H };
+    rightPaddle = { x:luluCanvas.width-28-PADDLE_W, y:luluCanvas.height/2-PADDLE_H/2, w:PADDLE_W, h:PADDLE_H, speed:7 };
+    ball = { x:luluCanvas.width/2, y:luluCanvas.height/2, r:BALL_R, vx:0, vy:0 };
+    scoreL = 0; scoreR = 0; gameOver = false; gameStarted = false;
+    readyCountdown = 0; aiTargetOffset = 0; winnerText = "";
+    popTexts.length = 0;
+    aiSuccessDefendCount = 0;
+    aiForceMissNext = false;
+    aiForceMissStreak = 0;
+
+    luluScoreLEl.innerText = scoreL;
+    luluScoreREl.innerText = scoreR;
+    luluStartBtn.style.display = "block";
+    pongWinModal.classList.remove("show");
+}
+
+function clampBallSpeed(){
+    let spd = Math.sqrt(ball.vx*ball.vx + ball.vy*ball.vy);
+    if(spd > MAX_BALL_SPEED){
+        let scale = MAX_BALL_SPEED / spd;
+        ball.vx *= scale;
+        ball.vy *= scale;
+    }
+}
+function getAiError(){
+    let spd = Math.sqrt(ball.vx*ball.vx + ball.vy*ball.vy);
+    if(aiForceMissNext || aiForceMissStreak>0){
+        return 240 + aiForceMissStreak*40;
+    }
+    return AI_BASE_ERROR + spd * AI_SPEED_ERROR_FACTOR;
+}
+function resetBall(){
+    ball.x = luluCanvas.width/2;
+    ball.y = luluCanvas.height/2;
+    ball.vx = 0;
+    ball.vy = 0;
+    readyCountdown = READY_WAIT_FRAME;
+    aiTargetOffset = (Math.random()-0.5)*AI_BASE_ERROR;
+}
+function restartGame(){
+    scoreL = 0; scoreR = 0; gameOver = false; winnerText = "";
+    luluScoreLEl.innerText = scoreL;
+    luluScoreREl.innerText = scoreR;
+    popTexts.length = 0;
+    aiSuccessDefendCount = 0;
+    aiForceMissNext = false;
+    aiForceMissStreak = 0;
+    resetBall();
+}
+function addLuluCut(px,py){
+    popTexts.push({text:"lulucut！",x:px,y:py,life:55})
+}
+function updatePlayerPaddle(){
+    if(keys["ArrowUp"] && rightPaddle.y>6) rightPaddle.y -= rightPaddle.speed;
+    if(keys["ArrowDown"] && rightPaddle.y+rightPaddle.h < luluCanvas.height-6) rightPaddle.y += rightPaddle.speed;
+}
+function updateAiPaddle(){
+    if(ball.vx < 0){
+        const paddleCenter = leftPaddle.y + leftPaddle.h / 2;
+        let maxErr = getAiError();
+        aiTargetOffset = (Math.random()-0.5)*maxErr;
+        let aimY = ball.y + aiTargetOffset;
+        if(paddleCenter < aimY -12){
+            leftPaddle.y += AI_SPEED;
+        }else if(paddleCenter > aimY +12){
+            leftPaddle.y -= AI_SPEED;
+        }
+    }else{
+        if(Math.random() <0.02){
+            let maxErr = getAiError();
+            aiTargetOffset = (Math.random()-0.5)*maxErr;
+        }
+    }
+    if(leftPaddle.y < 6) leftPaddle.y =6;
+    if(leftPaddle.y + leftPaddle.h > luluCanvas.height -6){
+        leftPaddle.y = luluCanvas.height -6 - leftPaddle.h;
+    }
+}
+function rectCircleCollision(rect,circle){
+    let cx = Math.max(rect.x, Math.min(circle.x, rect.x+rect.w));
+    let cy = Math.max(rect.y, Math.min(circle.y, rect.y+rect.h));
+    let dx = circle.x - cx;
+    let dy = circle.y - cy;
+    return dx*dx + dy*dy < circle.r*circle.r;
+}
+function checkWin(){
+    if(scoreL >= WIN_SCORE){
+        gameOver = true;
+        pongWinText.innerText = "菜就多练哦！！";
+        pongWinModal.classList.add("show");
+    }else if(scoreR >= WIN_SCORE){
+        gameOver = true;
+        pongWinText.innerText = "你把卢卢斩啦！！！cutcutcut";
+        pongWinModal.classList.add("show");
+    }
+}
+function drawBladePaddle(p){
+    luluCtx.save();
+    luluCtx.fillStyle="#ff4455";
+    luluCtx.fillRect(p.x+4, p.y+15, p.w-8, p.h-30);
+    luluCtx.beginPath();
+    luluCtx.moveTo(p.x, p.y);
+    luluCtx.lineTo(p.x+p.w, p.y);
+    luluCtx.lineTo(p.x+p.w-6, p.y+18);
+    luluCtx.lineTo(p.x+6, p.y+18);
+    luluCtx.closePath();
+    luluCtx.fill();
+    luluCtx.beginPath();
+    luluCtx.moveTo(p.x+6, p.y+p.h-18);
+    luluCtx.lineTo(p.x+p.w-6, p.y+p.h-18);
+    luluCtx.lineTo(p.x+p.w, p.y+p.h);
+    luluCtx.lineTo(p.x, p.y+p.h);
+    luluCtx.closePath();
+    luluCtx.fill();
+    luluCtx.restore();
+}
+function drawBall(){
+    luluCtx.save();
+    luluCtx.beginPath();
+    luluCtx.arc(ball.x, ball.y, ball.r,0,Math.PI*2);
+    luluCtx.fillStyle="#1948ff";
+    luluCtx.fill();
+    luluCtx.strokeStyle="#70a8ff";
+    luluCtx.lineWidth=3;
+    luluCtx.stroke();
+    luluCtx.fillStyle="#ffffff";
+    luluCtx.font = `bold ${ball.r*1.2}px sans-serif`;
+    luluCtx.textAlign="center";
+    luluCtx.textBaseline="middle";
+    luluCtx.fillText("卢", ball.x, ball.y);
+    luluCtx.restore();
+}
+function drawPopTexts(){
+    popTexts.forEach(t=>{
+        luluCtx.save();
+        let alpha = t.life / 55;
+        luluCtx.globalAlpha = alpha;
+        let shake = Math.sin(Date.now()*0.08)*3;
+        luluCtx.fillStyle="#ffdd33";
+        luluCtx.font = `bold 30px "华文彩云", cursive, sans-serif`;
+        luluCtx.textAlign="center";
+        luluCtx.fillText(t.text, t.x+shake, t.y);
+        luluCtx.restore();
+    })
+}
+function drawReadyText(){
+    if(readyCountdown <=0) return;
+    luluCtx.save();
+    luluCtx.fillStyle="#ffffff";
+    luluCtx.font = "bold 44px system-ui";
+    luluCtx.textAlign="center";
+    luluCtx.textBaseline="middle";
+    if(readyCountdown > 45){
+        luluCtx.fillText("准备！", luluCanvas.width/2, luluCanvas.height/2 -30);
+    }else{
+        luluCtx.fillText("开始！", luluCanvas.width/2, luluCanvas.height/2 -30);
+    }
+    luluCtx.restore();
+}
+function fireBall(){
+    ball.vx = (Math.random()>0.5?1:-1)*(4+Math.random()*1.8);
+    ball.vy = (Math.random()-0.5)*5;
+    clampBallSpeed();
+}
+
+function luluUpdate(){
+    if(!gameStarted || gameOver) return;
+    if(readyCountdown >0){
+        readyCountdown --;
+        if(readyCountdown <=0) fireBall();
+        updatePlayerPaddle();
+        updateAiPaddle();
+        return;
+    }
+    updatePlayerPaddle();
+    updateAiPaddle();
+    ball.x += ball.vx;
+    ball.y += ball.vy;
+    if(ball.y - ball.r < 0){ ball.y = ball.r; ball.vy *= -1; }
+    if(ball.y + ball.r > luluCanvas.height){ ball.y = luluCanvas.height - ball.r; ball.vy *= -1; }
+
+    //AI球拍碰撞
+    if(rectCircleCollision(leftPaddle, ball)){
+        ball.x = leftPaddle.x + leftPaddle.w + ball.r;
+        ball.vx *= -BALL_SPEED_INCREASE;
+        clampBallSpeed();
+
+        aiSuccessDefendCount++;
+        if(aiForceMissNext){
+            aiForceMissNext = false;
+            aiForceMissStreak = 1 + Math.floor(Math.random()*3);
+        }
+        // ========= 修改：3‑7次防守触发失误 =========
+        if(aiSuccessDefendCount >=3 && aiSuccessDefendCount <=7){
+            if(Math.random()<0.55){
+                aiForceMissNext = true;
+                aiSuccessDefendCount =0;
+            }
+        }
+        if(aiSuccessDefendCount>7){
+            aiForceMissNext = true;
+            aiSuccessDefendCount =0;
+        }
+
+        aiTargetOffset = (Math.random()-0.5)*getAiError();
+        addLuluCut(leftPaddle.x+60, ball.y);
+    }
+    //玩家球拍碰撞
+    if(rectCircleCollision(rightPaddle, ball)){
+        ball.x = rightPaddle.x - ball.r;
+        ball.vx *= -BALL_SPEED_INCREASE;
+        clampBallSpeed();
+        addLuluCut(rightPaddle.x-80, ball.y);
+    }
+
+    //球飞出左边（玩家得分，AI漏接）
+    if(ball.x + ball.r <0){
+        scoreR++;
+        luluScoreREl.innerText = scoreR;
+        aiForceMissNext = false;
+        aiForceMissStreak =0;
+        checkWin();
+        if(!gameOver) resetBall();
+    }
+    //球飞出右边（AI得分，玩家漏接）
+    if(ball.x - ball.r > luluCanvas.width){
+        scoreL++;
+        luluScoreLEl.innerText = scoreL;
+        checkWin();
+        if(!gameOver) resetBall();
+    }
+    for(let i=popTexts.length-1; i>=0;i--){
+        popTexts[i].life--;
+        popTexts[i].y -=0.6;
+        if(popTexts[i].life <=0){
+            popTexts.splice(i,1);
+        }
+    }
+}
+function luluRender(){
+    luluCtx.fillStyle="#121220";
+    luluCtx.fillRect(0,0,luluCanvas.width, luluCanvas.height);
+    luluCtx.setLineDash([12,14]);
+    luluCtx.strokeStyle="#282b44";
+    luluCtx.lineWidth=2;
+    luluCtx.beginPath();
+    luluCtx.moveTo(luluCanvas.width/2,0);
+    luluCtx.lineTo(luluCanvas.width/2, luluCanvas.height);
+    luluCtx.stroke();
+    luluCtx.setLineDash([]);
+    drawBladePaddle(leftPaddle);
+    drawBladePaddle(rightPaddle);
+    if(gameStarted){
+        drawBall();
+        drawReadyText();
+    }
+    drawPopTexts();
+}
+function luluLoop(){
+    if(luluPage.classList.contains("active")){
+        luluUpdate();
+        luluRender();
+    }
+    requestAnimationFrame(luluLoop);
+}
+//pong页面按键
+window.addEventListener("keydown",e=>{
+    keys[e.key] = true;
+    if(["ArrowUp","ArrowDown"].includes(e.key)) e.preventDefault();
+    if(gameOver && e.key === " " && luluPage.classList.contains("active")){
+        pongWinModal.classList.remove("show");
+        restartGame();
+    }
+})
+window.addEventListener("keyup",e=>{
+    keys[e.key] = false;
+})
+document.getElementById("luluStartBtn").onclick = function(){
+    gameStarted = true;
+    luluStartBtn.style.display = "none";
+    restartGame();
+}
+luluLoop();
+</script>
+</body>
+</html>
